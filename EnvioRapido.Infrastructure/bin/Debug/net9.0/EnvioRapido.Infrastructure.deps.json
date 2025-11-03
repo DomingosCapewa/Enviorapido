@@ -1,0 +1,39 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v9.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v9.0": {
+      "EnvioRapido.Infrastructure/1.0.0": {
+        "dependencies": {
+          "EnvioRapido.Domain": "1.0.0"
+        },
+        "runtime": {
+          "EnvioRapido.Infrastructure.dll": {}
+        }
+      },
+      "EnvioRapido.Domain/1.0.0": {
+        "runtime": {
+          "EnvioRapido.Domain.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "EnvioRapido.Infrastructure/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "EnvioRapido.Domain/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}

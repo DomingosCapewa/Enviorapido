@@ -1,0 +1,15 @@
+C:\Users\dscw\My Private Documents\Desafio-api\EnvioRapido.Application\bin\Debug\net9.0\EnvioRapido.Application.deps.json
+C:\Users\dscw\My Private Documents\Desafio-api\EnvioRapido.Application\bin\Debug\net9.0\EnvioRapido.Application.dll
+C:\Users\dscw\My Private Documents\Desafio-api\EnvioRapido.Application\bin\Debug\net9.0\EnvioRapido.Application.pdb
+C:\Users\dscw\My Private Documents\Desafio-api\EnvioRapido.Application\bin\Debug\net9.0\EnvioRapido.Domain.dll
+C:\Users\dscw\My Private Documents\Desafio-api\EnvioRapido.Application\bin\Debug\net9.0\EnvioRapido.Domain.pdb
+C:\Users\dscw\My Private Documents\Desafio-api\EnvioRapido.Application\obj\Debug\net9.0\EnvioRapido.Application.csproj.AssemblyReference.cache
+C:\Users\dscw\My Private Documents\Desafio-api\EnvioRapido.Application\obj\Debug\net9.0\EnvioRapido.Application.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\dscw\My Private Documents\Desafio-api\EnvioRapido.Application\obj\Debug\net9.0\EnvioRapido.Application.AssemblyInfoInputs.cache
+C:\Users\dscw\My Private Documents\Desafio-api\EnvioRapido.Application\obj\Debug\net9.0\EnvioRapido.Application.AssemblyInfo.cs
+C:\Users\dscw\My Private Documents\Desafio-api\EnvioRapido.Application\obj\Debug\net9.0\EnvioRapido.Application.csproj.CoreCompileInputs.cache
+C:\Users\dscw\My Private Documents\Desafio-api\EnvioRapido.Application\obj\Debug\net9.0\EnvioRap.407CF383.Up2Date
+C:\Users\dscw\My Private Documents\Desafio-api\EnvioRapido.Application\obj\Debug\net9.0\EnvioRapido.Application.dll
+C:\Users\dscw\My Private Documents\Desafio-api\EnvioRapido.Application\obj\Debug\net9.0\refint\EnvioRapido.Application.dll
+C:\Users\dscw\My Private Documents\Desafio-api\EnvioRapido.Application\obj\Debug\net9.0\EnvioRapido.Application.pdb
+C:\Users\dscw\My Private Documents\Desafio-api\EnvioRapido.Application\obj\Debug\net9.0\ref\EnvioRapido.Application.dll
