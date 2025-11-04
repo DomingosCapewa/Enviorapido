@@ -13,3 +13,5 @@ C:\Users\dscw\My Private Documents\Desafio-api\EnvioRapido.Infrastructure\obj\De
 C:\Users\dscw\My Private Documents\Desafio-api\EnvioRapido.Infrastructure\obj\Debug\net9.0\refint\EnvioRapido.Infrastructure.dll
 C:\Users\dscw\My Private Documents\Desafio-api\EnvioRapido.Infrastructure\obj\Debug\net9.0\EnvioRapido.Infrastructure.pdb
 C:\Users\dscw\My Private Documents\Desafio-api\EnvioRapido.Infrastructure\obj\Debug\net9.0\ref\EnvioRapido.Infrastructure.dll
+c:\Users\dscw\My Private Documents\Desafio-api\EnvioRapido.Infrastructure\bin\Debug\net9.0\EnvioRapido.Infrastructure.runtimeconfig.json
+c:\Users\dscw\My Private Documents\Desafio-api\EnvioRapido.Infrastructure\obj\Debug\net9.0\EnvioRapido.Infrastructure.genruntimeconfig.cache

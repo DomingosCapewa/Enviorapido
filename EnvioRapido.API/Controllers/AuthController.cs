@@ -10,6 +10,17 @@ namespace EnvioRapido.API.Controllers
     [Route("api/[controller]")]
     public class AuthController : ControllerBase
     {
+        [HttpPost("login")]
+        public IActionResult Login()
+        {
+            return Ok(new { Token = "token123" });
+
+        }
         
+        [HttpPost("register")]
+        public IActionResult Register()
+        {
+            return Ok(new { Message = "Usuário registrado com sucesso." });
+        }
     }
 }
