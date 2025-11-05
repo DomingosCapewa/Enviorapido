@@ -5,6 +5,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using EnvioRapido.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using Health_Track.Interfaces;
+using Health_Track.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -23,13 +25,39 @@ builder.Services.AddDbContext<EnvioRapidoDbContext>(options =>
         ServerVersion.AutoDetect(configuredConnection)
     ));
 
+builder.Services.AddHttpClient<IcepApiService, CepApiService>(c =>
+c.BaseAddress = new Uri("https://viacep.com.br/")
+);
+
+
+
+
 var app = builder.Build();
+
+try
+{
+    using var scope = app.Services.CreateScope();
+    var cepService = scope.ServiceProvider.GetRequiredService<IcepApiService>();
+    string cepInformado = "01001000"; 
+    var cepResult = await cepService.GetAddressByCepAsync(cepInformado);
+    if (cepResult != null)
+    {
+        Console.WriteLine($"CEP: {cepResult.Cep} - {cepResult.Logradouro}, {cepResult.Bairro} - {cepResult.Localidade}/{cepResult.Uf}");
+    }
+}
+catch (Exception e)
+{
+    Console.WriteLine("Erro na consulta do cep: " + e.Message);
+}
+
 
 app.UseAuthorization();
 
+
+
 if (app.Environment.IsDevelopment())
 {
-  
+
     app.UseSwagger();
     app.UseSwaggerUI(c =>
     {
