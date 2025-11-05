@@ -1,7 +1,8 @@
-using Health_Track.Models;
-using System.Threading.Tasks;
 
-namespace Health_Track.Interfaces
+using System.Threading.Tasks;
+using EnvioRapido.Domain.Models;
+
+namespace EnvioRapido.Application.Interfaces
 {
     public interface IcepApiService
     {

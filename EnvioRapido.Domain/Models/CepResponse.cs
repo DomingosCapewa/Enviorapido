@@ -2,7 +2,7 @@
 using System.Text.Json.Serialization;
 
 
-namespace Health_Track.Models
+namespace EnvioRapido.Domain.Models
 {
     public class CepResponse
     {

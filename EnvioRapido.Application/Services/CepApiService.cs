@@ -2,10 +2,11 @@ using System.Linq;
 using System.Net.Http;
 using System.Text.Json;
 using System.Threading.Tasks;
-using Health_Track.Interfaces;
-using Health_Track.Models;
+using EnvioRapido.Application.Interfaces;
+using EnvioRapido.Domain.Models;
 
-namespace Health_Track.Services
+
+namespace EnvioRapido.Application.Services
 {
     public class CepApiService : IcepApiService
     {

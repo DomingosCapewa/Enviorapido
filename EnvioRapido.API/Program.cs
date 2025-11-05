@@ -5,8 +5,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using EnvioRapido.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
-using Health_Track.Interfaces;
-using Health_Track.Services;
+using EnvioRapido.Application.Interfaces;
+using EnvioRapido.Application.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
