@@ -30,6 +30,18 @@ c.BaseAddress = new Uri("https://viacep.com.br/")
 );
 
 
+builder.Services.AddHttpClient<ICotacaoApiService, CotacaoApiService>(c =>
+    {
+        c.BaseAddress = new Uri("https://www.melhorenvio.com.br/api/v2/");
+        var apiKey = builder.Configuration["MelhorEnvio:ApiKey"];
+        if (!string.IsNullOrWhiteSpace(apiKey))
+        {
+            c.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", apiKey);
+        }
+    }
+);
+
+
 
 
 var app = builder.Build();
