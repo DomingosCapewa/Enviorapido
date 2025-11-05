@@ -20,7 +20,5 @@ namespace EnvioRapido.Domain.Models
         public Usuario Usuario { get; set; } = null!;
         public int FreteId { get; set; }
         public Frete Frete { get; set; } = null!;
-
-      
     }
 }
