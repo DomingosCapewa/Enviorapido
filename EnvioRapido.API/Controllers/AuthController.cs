@@ -1,19 +1,11 @@
-using System;
-using System.Collections.Generic;
-using System.Data.Common;
-using System.IdentityModel.Tokens.Jwt;
-using System.Linq;
-using System.Security.Claims;
-using System.Text;
-using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Identity;
+
 using EnvioRapido.Application.DTOs;
+using EnvioRapido.Application.Interfaces;
 using EnvioRapido.Domain.Models;
 using EnvioRapido.Infrastructure.Persistence;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.IdentityModel.Tokens;
-using EnvioRapido.Application.Interfaces;
-using Microsoft.Extensions.Configuration;
-using Microsoft.AspNetCore.Identity;
+
 
 namespace EnvioRapido.API.Controllers
 {
@@ -21,7 +13,6 @@ namespace EnvioRapido.API.Controllers
     [Route("api/[controller]")]
     public class AuthController : ControllerBase
     {
-
         private readonly EnvioRapidoDbContext _db;
         private readonly ITokenService _tokenService;
         private readonly IPasswordHasher<Usuario> _passwordHasher;
@@ -46,7 +37,7 @@ namespace EnvioRapido.API.Controllers
               
                 var verifyResult = _passwordHasher.VerifyHashedPassword(usuario, usuario.SenhaHash ?? string.Empty, credenciais.Senha);
 
-                
+              
                 if (verifyResult == PasswordVerificationResult.Failed && usuario.SenhaHash == credenciais.Senha)
                 {
                    
@@ -65,7 +56,6 @@ namespace EnvioRapido.API.Controllers
             {
                 return BadRequest(new { Message = "Erro ao logar usuário.", Details = ex.Message });
             }
-
         }
         
         [HttpPost("register")]
@@ -73,7 +63,6 @@ namespace EnvioRapido.API.Controllers
         {
             try
             {
-              
                 if (_db.Usuarios.Any(u => u.Email == registerDto.Email))
                 {
                     return BadRequest(new { Message = "Já existe um usuário com esse e-mail." });
@@ -84,8 +73,7 @@ namespace EnvioRapido.API.Controllers
                     Nome = registerDto.Nome,
                     Email = registerDto.Email
                 };
-
-              
+     
                 usuario.SenhaHash = _passwordHasher.HashPassword(usuario, registerDto.Senha);
 
                 _db.Usuarios.Add(usuario);
@@ -99,7 +87,6 @@ namespace EnvioRapido.API.Controllers
             }
         }
     }
-
    
 }
        

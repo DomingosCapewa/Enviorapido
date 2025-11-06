@@ -1,13 +1,18 @@
-using EnvioRapido.Infrastructure.Persistence;
 using System.Net.Http.Headers;
-using Microsoft.EntityFrameworkCore;
-using EnvioRapido.Application.Interfaces;
-using EnvioRapido.Application.Services;
-using Microsoft.OpenApi.Models;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.OpenApi.Models;
+using System.Text;
+
+using Microsoft.EntityFrameworkCore;
+
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
-using System.Text;
+
+using EnvioRapido.Application.Interfaces;
+using EnvioRapido.Application.Services;
+
+using EnvioRapido.Infrastructure.Persistence;
+
 
 var builder = WebApplication.CreateBuilder(args);
 

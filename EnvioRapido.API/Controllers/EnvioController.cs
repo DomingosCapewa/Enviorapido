@@ -1,14 +1,9 @@
-
-using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Logging;
-using EnvioRapido.Application.Interfaces;
-using EnvioRapido.Application.DTOs;
-using EnvioRapido.Domain.Models;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+using EnvioRapido.Application.DTOs;
+using EnvioRapido.Application.Interfaces;
+using EnvioRapido.Domain.Models;
 
 namespace EnvioRapido.API.Controllers
 {
@@ -68,29 +63,6 @@ namespace EnvioRapido.API.Controllers
                 _logger.LogError(ex, "Erro ao obter cotações externas");
                 return StatusCode(502, new { message = "Erro ao consultar serviço de cotação externa." });
             }
-        }
-
-        public class CotacaoRequest
-        {
-            [Required]
-            public string CepOrigem { get; set; } = string.Empty;
-
-            [Required]
-            public string CepDestino { get; set; } = string.Empty;
-
-            public string? NomeRemetente { get; set; }
-            public string? Endereco { get; set; }
-
-            [Range(1, int.MaxValue)]
-            public double LarguraCaixa { get; set; } = 1;
-
-            [Range(1, int.MaxValue)]
-            public double AlturaCaixa { get; set; } = 1;
-
-            [Range(1, int.MaxValue)]
-            public double ComprimentoCaixa { get; set; } = 1;
-            
-            public decimal Peso { get; set; } = 0.3m;
         }
     }
 }

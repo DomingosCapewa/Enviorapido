@@ -1,10 +1,9 @@
-
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+
 using EnvioRapido.Application.Interfaces;
 using EnvioRapido.Domain.Models;
-
 using Microsoft.IdentityModel.Tokens;
 
 namespace EnvioRapido.Application.Services
