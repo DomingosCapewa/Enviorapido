@@ -127,3 +127,11 @@ c:\Users\dscw\My Private Documents\Desafio-api\EnvioRapido.API\bin\Debug\net9.0\
 c:\Users\dscw\My Private Documents\Desafio-api\EnvioRapido.API\bin\Debug\net9.0\zh-Hant\Microsoft.CodeAnalysis.Workspaces.MSBuild.BuildHost.resources.dll
 c:\Users\dscw\My Private Documents\Desafio-api\EnvioRapido.API\bin\Debug\net9.0\MySqlConnector.dll
 c:\Users\dscw\My Private Documents\Desafio-api\EnvioRapido.API\bin\Debug\net9.0\Pomelo.EntityFrameworkCore.MySql.dll
+C:\Users\dscw\My Private Documents\Desafio-api\EnvioRapido.API\bin\Debug\net9.0\Microsoft.AspNetCore.Authentication.JwtBearer.dll
+C:\Users\dscw\My Private Documents\Desafio-api\EnvioRapido.API\bin\Debug\net9.0\Microsoft.IdentityModel.Abstractions.dll
+C:\Users\dscw\My Private Documents\Desafio-api\EnvioRapido.API\bin\Debug\net9.0\Microsoft.IdentityModel.JsonWebTokens.dll
+C:\Users\dscw\My Private Documents\Desafio-api\EnvioRapido.API\bin\Debug\net9.0\Microsoft.IdentityModel.Logging.dll
+C:\Users\dscw\My Private Documents\Desafio-api\EnvioRapido.API\bin\Debug\net9.0\Microsoft.IdentityModel.Protocols.dll
+C:\Users\dscw\My Private Documents\Desafio-api\EnvioRapido.API\bin\Debug\net9.0\Microsoft.IdentityModel.Protocols.OpenIdConnect.dll
+C:\Users\dscw\My Private Documents\Desafio-api\EnvioRapido.API\bin\Debug\net9.0\Microsoft.IdentityModel.Tokens.dll
+C:\Users\dscw\My Private Documents\Desafio-api\EnvioRapido.API\bin\Debug\net9.0\System.IdentityModel.Tokens.Jwt.dll

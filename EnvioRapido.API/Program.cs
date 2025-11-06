@@ -1,12 +1,13 @@
-using System.Reflection.Metadata;
-using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
 using EnvioRapido.Infrastructure.Persistence;
+using System.Net.Http.Headers;
 using Microsoft.EntityFrameworkCore;
 using EnvioRapido.Application.Interfaces;
 using EnvioRapido.Application.Services;
+using Microsoft.OpenApi.Models;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,7 +16,58 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
     c.SwaggerDoc("v1", new() { Title = "EnvioRapido", Version = "v1" });
+    c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Description = @"JWT Authorization header usando Bearer.
+                                Entre com 'Bearer ' [espaço] então coloque seu token.
+                                Exemplo: 'Bearer 12345abcdef'",
+        Name = "Authorization",
+        In = ParameterLocation.Header,
+        Type = SecuritySchemeType.ApiKey,
+        Scheme = "Bearer"
+    });
+
+    c.AddSecurityRequirement(new OpenApiSecurityRequirement
+    {
+        {
+            new OpenApiSecurityScheme
+            {
+                Reference = new OpenApiReference { Type = ReferenceType.SecurityScheme, Id = "Bearer" }
+            },
+            Array.Empty<string>()
+        }
+    });
 });
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+     
+        var jwtKey = builder.Configuration["Jwt:Key"] ?? string.Empty;
+        var jwtIssuer = builder.Configuration["Jwt:Issuer"] ?? "EnvioRapido";
+        var jwtAudience = builder.Configuration["Jwt:Audience"] ?? "EnvioRapido";
+
+        options.RequireHttpsMetadata = false; 
+        options.SaveToken = true;
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            ValidIssuer = jwtIssuer,
+            ValidAudience = jwtAudience,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
+            ClockSkew = TimeSpan.Zero
+        };
+    });
+
+builder.Services.AddAuthorization();
+
+
+builder.Services.AddScoped<IPasswordHasher<EnvioRapido.Domain.Models.Usuario>, PasswordHasher<EnvioRapido.Domain.Models.Usuario>>();
+
+builder.Services.AddSingleton<ITokenService, TokenService>();
 
 var configuredConnection = builder.Configuration.GetConnectionString("DefaultConnection");
 
@@ -32,11 +84,25 @@ c.BaseAddress = new Uri("https://viacep.com.br/")
 
 builder.Services.AddHttpClient<ICotacaoApiService, CotacaoApiService>(c =>
     {
-        c.BaseAddress = new Uri("https://www.melhorenvio.com.br/api/v2/");
+       
+        var baseUrl = builder.Configuration["MelhorEnvio:BaseUrl"] ?? "https://sandbox.melhorenvio.com.br/api/v2/";
+        c.BaseAddress = new Uri(baseUrl);
+
+        c.DefaultRequestHeaders.Accept.Clear();
+        c.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+
+      
+        var userAgent = builder.Configuration["MelhorEnvio:UserAgent"] ?? "EnvioRapido (contato@exemplo.com)";
+        if (!c.DefaultRequestHeaders.UserAgent.TryParseAdd(userAgent))
+        {
+      
+            c.DefaultRequestHeaders.Add("User-Agent", userAgent);
+        }
+
         var apiKey = builder.Configuration["MelhorEnvio:ApiKey"];
         if (!string.IsNullOrWhiteSpace(apiKey))
         {
-            c.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", apiKey);
+            c.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
         }
     }
 );
@@ -45,6 +111,14 @@ builder.Services.AddHttpClient<ICotacaoApiService, CotacaoApiService>(c =>
 
 
 var app = builder.Build();
+
+
+app.UseHttpsRedirection();
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapControllers();
+
 
 try
 {
@@ -63,13 +137,10 @@ catch (Exception e)
 }
 
 
-app.UseAuthorization();
-
 
 
 if (app.Environment.IsDevelopment())
 {
-
     app.UseSwagger();
     app.UseSwaggerUI(c =>
     {
@@ -77,14 +148,12 @@ if (app.Environment.IsDevelopment())
     });
 }
 
-app.UseHttpsRedirection();
 
 app.MapGet("/", () =>
 {
    return Results.Ok("Olá! A API EnvioRápido está funcionando corretamente.");
 });
 
-app.MapControllers();
 
 app.Run();
 

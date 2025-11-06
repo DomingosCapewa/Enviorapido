@@ -2,9 +2,11 @@ using Microsoft.AspNetCore.Mvc;
 using System.Threading.Tasks;
 using EnvioRapido.Application.Interfaces;
 using EnvioRapido.Domain.Models;
+using Microsoft.AspNetCore.Authorization;
 
 namespace EnvioRapido.API.Controllers
 {
+    [Authorize]
     [ApiController]
     [Route("cep")]
     public class CepController : ControllerBase

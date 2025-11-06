@@ -8,9 +8,11 @@ using Microsoft.Extensions.Logging;
 using EnvioRapido.Application.Interfaces;
 using EnvioRapido.Application.DTOs;
 using EnvioRapido.Domain.Models;
+using Microsoft.AspNetCore.Authorization;
 
 namespace EnvioRapido.API.Controllers
 {
+    [Authorize]
     [ApiController]
     [Route("api/[controller]")]
     public class EnvioController : ControllerBase
@@ -33,11 +35,11 @@ namespace EnvioRapido.API.Controllers
 
             var origem = await _cepService.GetAddressByCepAsync(request.CepOrigem);
             if (origem == null)
-                return BadRequest(new { message = $"CEP de origem inválido: {request.CepOrigem}" });
+                return BadRequest(new { mensagem = $"CEP de origem inválido: {request.CepOrigem}" });
 
             var destino = await _cepService.GetAddressByCepAsync(request.CepDestino);
             if (destino == null)
-                return BadRequest(new { message = $"CEP de destino inválido: {request.CepDestino}" });
+                return BadRequest(new { mensagem = $"CEP de destino inválido: {request.CepDestino}" });
 
             var enviosDto = new EnviosDTO
             {
