@@ -5,6 +5,7 @@ using EnvioRapido.Application.DTOs;
 using EnvioRapido.Application.Interfaces;
 using EnvioRapido.Domain.Models;
 using EnvioRapido.Infrastructure.Persistence;
+using EnvioRapido.API.Services;
 
 
 namespace EnvioRapido.API.Controllers
@@ -16,12 +17,16 @@ namespace EnvioRapido.API.Controllers
         private readonly EnvioRapidoDbContext _db;
         private readonly ITokenService _tokenService;
         private readonly IPasswordHasher<Usuario> _passwordHasher;
+        private readonly ILogger<AuthController> _logger;
 
-        public AuthController(EnvioRapidoDbContext db, ITokenService tokenService, IPasswordHasher<Usuario> passwordHasher)
+        private readonly EnvioRapido.Application.Interfaces.IEnviarEmailService _enviarEmailService;
+        public AuthController(EnvioRapidoDbContext db, ITokenService tokenService, IPasswordHasher<Usuario> passwordHasher, EnvioRapido.Application.Interfaces.IEnviarEmailService enviarEmailService, ILogger<AuthController> logger)
         {
             _db = db;
             _tokenService = tokenService;
             _passwordHasher = passwordHasher;
+            _enviarEmailService = enviarEmailService;
+            _logger = logger;
         }
 
 
@@ -34,13 +39,13 @@ namespace EnvioRapido.API.Controllers
                 if (usuario == null)
                     return Unauthorized(new { Mensagem = "Credenciais inválidas" });
 
-              
+
                 var verifyResult = _passwordHasher.VerifyHashedPassword(usuario, usuario.SenhaHash ?? string.Empty, credenciais.Senha);
 
-              
+
                 if (verifyResult == PasswordVerificationResult.Failed && usuario.SenhaHash == credenciais.Senha)
                 {
-                   
+
                     usuario.SenhaHash = _passwordHasher.HashPassword(usuario, credenciais.Senha);
                     _db.SaveChanges();
                 }
@@ -57,9 +62,9 @@ namespace EnvioRapido.API.Controllers
                 return BadRequest(new { Message = "Erro ao logar usuário.", Details = ex.Message });
             }
         }
-        
+
         [HttpPost("register")]
-        public IActionResult Register([FromBody] UsuarioCreateDTO registerDto)
+        public async System.Threading.Tasks.Task<IActionResult> Register([FromBody] UsuarioCreateDTO registerDto)
         {
             try
             {
@@ -73,22 +78,71 @@ namespace EnvioRapido.API.Controllers
                     Nome = registerDto.Nome,
                     Email = registerDto.Email
                 };
-     
+
                 usuario.SenhaHash = _passwordHasher.HashPassword(usuario, registerDto.Senha);
 
                 _db.Usuarios.Add(usuario);
                 _db.SaveChanges();
+                _logger.LogInformation("Tentando enviar e-mail para {Email}", registerDto.Email);
 
-                return Ok(new { Message = "Usuário registrado com sucesso.", User = new { usuario.Id, usuario.Nome, usuario.Email, usuario.DataCadastro } });
+                _ = System.Threading.Tasks.Task.Run(async () =>
+                {
+                    try
+                    {
+                        string htmlBody = $@"
+                                <!DOCTYPE html>
+                                <html lang='pt-BR'>
+                                <head>
+                                <meta charset='UTF-8'>
+                                <title>Bem-vindo ao Envio Rápido!</title>
+                                </head>
+                                <body style='font-family: Arial, sans-serif; background-color: #f4f4f4; margin: 0; padding: 0;'>
+                                <table align='center' cellpadding='0' cellspacing='0' width='600' 
+                                        style='background-color: #ffffff; margin-top: 40px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1);'>
+                                    <tr>
+                                    <td align='center' bgcolor='#4CAF50' style='padding: 30px 0; color: #ffffff; border-radius: 8px 8px 0 0;'>
+                                        <h1> Bem-vindo ao Envio Rápido!</h1>
+                                    </td>
+                                    </tr>
+                                    <tr>
+                                    <td style='padding: 30px; color: #333333;'>
+                                        <p>Olá <strong>{registerDto.Nome}</strong>,</p>
+                                        <p>Estamos muito felizes em ter você conosco!</p>
+                                        <p>Agora você faz parte da nossa comunidade e poderá aproveitar todos os recursos da plataforma 
+                                        <strong>Envio Rápido</strong> para facilitar o envio de mensagens e notificações.</p>
+
+                                        <p>Se precisar de ajuda, entre em contato com nosso suporte. Estamos aqui para te ajudar!</p>
+
+                                        <p style='margin-top: 40px;'>Atenciosamente,<br>
+                                        <strong>Equipe Envio Rápido</strong></p>
+                                    </td>
+                                    </tr>
+                                </table>
+                                </body>
+                                </html>";
+
+                        await _enviarEmailService.EnviarEmailAsync(
+                            registerDto.Email,
+                            "Bem-vindo ao Envio Rápido!",
+                            htmlBody
+                        );
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogError(ex, "Falha ao enviar e-mail assíncrono para {Email}", registerDto.Email);
+                    }
+                });
+
+                return Ok(new { Message = "Usuário registrado com sucesso." });
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Erro ao registrar usuário {Email}", registerDto.Email);
                 return BadRequest(new { Message = "Erro ao registrar usuário.", Details = ex.Message });
             }
         }
     }
-   
 }
-       
+        
 
 

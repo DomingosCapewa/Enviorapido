@@ -47,7 +47,6 @@ builder.Services.AddSwaggerGen(c =>
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
-     
         var jwtKey = builder.Configuration["Jwt:Key"] ?? string.Empty;
         var jwtIssuer = builder.Configuration["Jwt:Issuer"] ?? "EnvioRapido";
         var jwtAudience = builder.Configuration["Jwt:Audience"] ?? "EnvioRapido";
@@ -74,6 +73,9 @@ builder.Services.AddScoped<IPasswordHasher<EnvioRapido.Domain.Models.Usuario>, P
 
 builder.Services.AddSingleton<ITokenService, TokenService>();
 
+builder.Services.AddScoped<EnvioRapido.Application.Interfaces.IEnviarEmailService, EnvioRapido.API.Services.EnviarEmailService>();
+builder.Services.AddScoped<EnvioRapido.API.Services.EnviarEmailService>();
+
 var configuredConnection = builder.Configuration.GetConnectionString("DefaultConnection");
 
 builder.Services.AddDbContext<EnvioRapidoDbContext>(options =>
@@ -89,7 +91,6 @@ c.BaseAddress = new Uri("https://viacep.com.br/")
 
 builder.Services.AddHttpClient<ICotacaoApiService, CotacaoApiService>(c =>
     {
-       
         var baseUrl = builder.Configuration["MelhorEnvio:BaseUrl"] ?? "https://sandbox.melhorenvio.com.br/api/v2/";
         c.BaseAddress = new Uri(baseUrl);
 
@@ -112,17 +113,31 @@ builder.Services.AddHttpClient<ICotacaoApiService, CotacaoApiService>(c =>
     }
 );
 
-
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("CorsPolicy", policy =>
+    {
+        policy
+            .AllowAnyOrigin()       
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
 
 
 var app = builder.Build();
 
-
 app.UseHttpsRedirection();
+
+app.UseRouting();
+
+app.UseCors("CorsPolicy");
+
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+
 
 
 try
@@ -142,8 +157,6 @@ catch (Exception e)
 }
 
 
-
-
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -156,7 +169,7 @@ if (app.Environment.IsDevelopment())
 
 app.MapGet("/", () =>
 {
-   return Results.Ok("Olá! A API EnvioRápido está funcionando corretamente.");
+   return Results.Ok("Olá! A API EnvioRápido está funcionando corretamente, Acesse o Swagger em /swagger para mais informações.");
 });
 
 
