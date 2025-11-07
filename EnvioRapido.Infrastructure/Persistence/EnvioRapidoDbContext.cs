@@ -1,7 +1,4 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+
 using Microsoft.EntityFrameworkCore;
 
 namespace EnvioRapido.Infrastructure.Persistence
@@ -11,7 +8,6 @@ namespace EnvioRapido.Infrastructure.Persistence
         public EnvioRapidoDbContext(DbContextOptions<EnvioRapidoDbContext> options) : base(options)
         {
         }
-
         public DbSet<EnvioRapido.Domain.Models.Usuario> Usuarios { get; set; } = null!;
         public DbSet<EnvioRapido.Domain.Models.Frete> Fretes { get; set; } = null!;
         public DbSet<EnvioRapido.Domain.Models.Envio> Envios { get; set; } = null!;

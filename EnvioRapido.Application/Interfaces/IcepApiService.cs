@@ -1,5 +1,4 @@
 
-using System.Threading.Tasks;
 using EnvioRapido.Domain.Models;
 
 namespace EnvioRapido.Application.Interfaces

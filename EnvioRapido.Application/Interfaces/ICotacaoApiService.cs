@@ -1,13 +1,10 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+using EnvioRapido.Application.DTOs;
 using EnvioRapido.Domain.Models;
 
 namespace EnvioRapido.Application.Interfaces
 {
     public interface ICotacaoApiService
     {
-        Task<CotacaoResponse> GetCotacaoAsync(string moeda);
+        Task<List<CotacaoResponse>> GetCotacaoAsync(CepResponse resposta, EnviosDTO dados);
     }
 }

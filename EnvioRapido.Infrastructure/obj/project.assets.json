@@ -3212,8 +3212,8 @@
         "net9.0": {
           "targetAlias": "net9.0",
           "projectReferences": {
-            "c:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Domain\\EnvioRapido.Domain.csproj": {
-              "projectPath": "c:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Domain\\EnvioRapido.Domain.csproj"
+            "C:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Domain\\EnvioRapido.Domain.csproj": {
+              "projectPath": "C:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Domain\\EnvioRapido.Domain.csproj"
             }
           }
         }

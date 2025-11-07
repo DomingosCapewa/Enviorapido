@@ -1,7 +1,4 @@
-using System.Linq;
-using System.Net.Http;
 using System.Text.Json;
-using System.Threading.Tasks;
 using EnvioRapido.Application.Interfaces;
 using EnvioRapido.Domain.Models;
 
@@ -30,8 +27,6 @@ namespace EnvioRapido.Application.Services
             {
                 return null;
             }
-
-          
             var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
             var dto = JsonSerializer.Deserialize<CepResponse>(doc.RootElement.GetRawText(), options);
             return dto;
