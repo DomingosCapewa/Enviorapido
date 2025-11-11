@@ -1,4 +1,5 @@
 
+using EnvioRapido.Domain.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace EnvioRapido.Infrastructure.Persistence
@@ -8,14 +9,14 @@ namespace EnvioRapido.Infrastructure.Persistence
         public EnvioRapidoDbContext(DbContextOptions<EnvioRapidoDbContext> options) : base(options)
         {
         }
-        public DbSet<EnvioRapido.Domain.Models.Usuario> Usuarios { get; set; } = null!;
-        public DbSet<EnvioRapido.Domain.Models.Frete> Fretes { get; set; } = null!;
-        public DbSet<EnvioRapido.Domain.Models.Envio> Envios { get; set; } = null!;
+        public DbSet<Usuario> Usuarios { get; set; } = null!;
+        public DbSet<Frete> Fretes { get; set; } = null!;
+        public DbSet<Envio> Envios { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
-        modelBuilder.Entity<EnvioRapido.Domain.Models.Usuario>(entity =>
+        modelBuilder.Entity<Usuario>(entity =>
         {
             entity.HasKey(e => e.Id);
 
@@ -35,7 +36,7 @@ namespace EnvioRapido.Infrastructure.Persistence
                 .HasMaxLength(256);
         });
 
-        modelBuilder.Entity<EnvioRapido.Domain.Models.Frete>(entity =>
+        modelBuilder.Entity<Frete>(entity =>
         {
             entity.HasKey(e => e.Id);
 
@@ -54,7 +55,7 @@ namespace EnvioRapido.Infrastructure.Persistence
                 .IsRequired();
         });
 
-        modelBuilder.Entity<EnvioRapido.Domain.Models.Envio>(entity =>
+        modelBuilder.Entity<Envio>(entity =>
         {
             entity.HasKey(e => e.Id);
 
