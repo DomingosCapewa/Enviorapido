@@ -58,7 +58,6 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         {
             if (builder.Environment.IsDevelopment())
             {
-                // Gera uma chave temporária em desenvolvimento para evitar falhas de inicialização
                 jwtKey = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
                 Console.WriteLine("[JWT][Aviso] Jwt:Key não configurada. Usando chave temporária (Development). Configure 'Jwt:Key' para ambientes reais.");
             }
@@ -90,8 +89,8 @@ builder.Services.AddScoped<IPasswordHasher<EnvioRapido.Domain.Models.Usuario>, P
 
 builder.Services.AddSingleton<ITokenService, TokenService>();
 
-builder.Services.AddScoped<EnvioRapido.Application.Interfaces.IEnviarEmailService, EnvioRapido.API.Services.EnviarEmailService>();
-builder.Services.AddScoped<EnvioRapido.API.Services.EnviarEmailService>();
+builder.Services.AddScoped<IEnviarEmailService, EnviarEmailService>();
+builder.Services.AddScoped<EnviarEmailService>();
 
 var configuredConnection = builder.Configuration.GetConnectionString("DefaultConnection");
 
@@ -104,8 +103,6 @@ builder.Services.AddDbContext<EnvioRapidoDbContext>(options =>
 builder.Services.AddHttpClient<IcepApiService, CepApiService>(c =>
 c.BaseAddress = new Uri("https://viacep.com.br/")
 );
-
-// Melhor Envio shipment calculator HttpClient registration
 var melhorEnvioBase = builder.Configuration["MelhorEnvio:BaseUrl"] ?? "https://sandbox.melhorenvio.com.br";
 var melhorEnvioToken = builder.Configuration["MelhorEnvio:Token"] ?? string.Empty;
 var melhorEnvioUserAgent = builder.Configuration["MelhorEnvio:UserAgent"] ?? "EnvioRapidoAPI";
@@ -120,7 +117,6 @@ builder.Services.AddHttpClient<IShipmentCalculatorService, MelhorEnvioShipmentSe
     }
     c.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", melhorEnvioUserAgent);
 })
-// Retry: 3 tentativas com backoff exponencial para 5xx e 429
 .AddPolicyHandler(HttpPolicyExtensions
     .HandleTransientHttpError()
     .OrResult(r => (int)r.StatusCode == 429)
@@ -129,7 +125,7 @@ builder.Services.AddHttpClient<IShipmentCalculatorService, MelhorEnvioShipmentSe
         {
             Console.WriteLine($"[Retry MelhorEnvio] Tentativa {tentativa} após {tempo.TotalSeconds}s. Status: {(resultado.Result?.StatusCode)} Erro: {resultado.Exception?.Message}");
         }))
-// Circuit breaker: abre após 5 falhas consecutivas por 30s
+
 .AddPolicyHandler(HttpPolicyExtensions
     .HandleTransientHttpError()
     .OrResult(r => (int)r.StatusCode == 429)

@@ -5,7 +5,7 @@ using EnvioRapido.Application.Interfaces;
 
 namespace EnvioRapido.API.Controllers
 {
- 
+    [Authorize]
     [ApiController]
     [Route("shipment")]
     public class ShipmentController : ControllerBase
@@ -15,14 +15,11 @@ namespace EnvioRapido.API.Controllers
         {
             _shipmentService = shipmentService;
         }
-
         [HttpPost("calculate")]
         public async Task<IActionResult> Calculate([FromBody] EnviosDTO entrada, CancellationToken ct)
         {
             if (entrada is null)
                 return BadRequest("Requisição inválida.");
-
-            // Mapear para payload do Melhor Envio
             var req = new ShipmentCalculateRequestDTO
             {
                 From = new Address { PostalCode = entrada.CepOrigem },

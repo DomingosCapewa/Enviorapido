@@ -22,7 +22,6 @@ namespace EnvioRapido.Application.Services
 
         public async Task<ShipmentCalculateResponseDTO> CalculateAsync(ShipmentCalculateRequestDTO request, CancellationToken ct = default)
         {
-            // Validate CEPs
             string fromCep = new string((request?.From?.PostalCode ?? string.Empty).Where(char.IsDigit).ToArray());
             string toCep = new string((request?.To?.PostalCode ?? string.Empty).Where(char.IsDigit).ToArray());
             if (fromCep.Length != 8 || toCep.Length != 8)

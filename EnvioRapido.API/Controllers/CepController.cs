@@ -6,6 +6,7 @@ using EnvioRapido.Domain.Models;
 
 namespace EnvioRapido.API.Controllers
 {
+    [Authorize]
     [ApiController]
     [Route("cep")]
     public class CepController : ControllerBase

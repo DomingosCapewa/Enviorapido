@@ -2,8 +2,9 @@ using System.Net;
 using System.Net.Mail;
 using EnvioRapido.Application.Interfaces;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Configuration;
 
-namespace EnvioRapido.API.Services
+namespace EnvioRapido.Application.Services
 {
     public class EnviarEmailService : IEnviarEmailService
     {

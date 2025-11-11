@@ -3,7 +3,7 @@ namespace EnvioRapido.Application.DTOs
 {
     public class EnviosDTO
     {
-        public string NomeRemitente { get; set; }
+        public string NomeRemetente { get; set; }
         public string Endereco { get; set; }
         public string CepOrigem { get; set; }
         public string CepDestino { get; set; }

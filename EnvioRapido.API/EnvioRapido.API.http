@@ -13,7 +13,7 @@ Accept: application/json
 Content-Type: application/json
 
 {
-	"nomeRemitente": "Maria Silva",
+	"nomeRemetente": "Maria Silva",
 	"endereco": "Av. Paulista, 1000",
 	"cepOrigem": "01002001",
 	"cepDestino": "90570020",

@@ -5,7 +5,7 @@ using EnvioRapido.Application.DTOs;
 using EnvioRapido.Application.Interfaces;
 using EnvioRapido.Domain.Models;
 using EnvioRapido.Infrastructure.Persistence;
-using EnvioRapido.API.Services;
+
 
 
 namespace EnvioRapido.API.Controllers
@@ -19,8 +19,8 @@ namespace EnvioRapido.API.Controllers
         private readonly IPasswordHasher<Usuario> _passwordHasher;
         private readonly ILogger<AuthController> _logger;
 
-        private readonly EnvioRapido.Application.Interfaces.IEnviarEmailService _enviarEmailService;
-        public AuthController(EnvioRapidoDbContext db, ITokenService tokenService, IPasswordHasher<Usuario> passwordHasher, EnvioRapido.Application.Interfaces.IEnviarEmailService enviarEmailService, ILogger<AuthController> logger)
+        private readonly IEnviarEmailService _enviarEmailService;
+        public AuthController(EnvioRapidoDbContext db, ITokenService tokenService, IPasswordHasher<Usuario> passwordHasher, IEnviarEmailService enviarEmailService, ILogger<AuthController> logger)
         {
             _db = db;
             _tokenService = tokenService;
@@ -28,7 +28,6 @@ namespace EnvioRapido.API.Controllers
             _enviarEmailService = enviarEmailService;
             _logger = logger;
         }
-
 
         [HttpPost("login")]
         public IActionResult Login([FromBody] UsuarioLoginDTO credenciais)
@@ -64,7 +63,7 @@ namespace EnvioRapido.API.Controllers
         }
 
         [HttpPost("register")]
-        public async System.Threading.Tasks.Task<IActionResult> Register([FromBody] UsuarioCreateDTO registerDto)
+        public async Task<IActionResult> Register([FromBody] UsuarioCreateDTO registerDto)
         {
             try
             {
