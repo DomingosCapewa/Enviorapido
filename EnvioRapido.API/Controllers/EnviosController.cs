@@ -2,20 +2,25 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using EnvioRapido.Application.DTOs;
 using EnvioRapido.Application.Interfaces;
+using EnvioRapido.Infrastructure.Persistence;
 
 namespace EnvioRapido.API.Controllers
 {
     [Authorize]
     [ApiController]
-    [Route("shipment")]
-    public class ShipmentController : ControllerBase
+    [Route("api")]
+    public class EnviosController : ControllerBase
+
     {
+        private readonly EnvioRapidoDbContext _db;
         private readonly IShipmentCalculatorService _shipmentService;
-        public ShipmentController(IShipmentCalculatorService shipmentService)
+        public EnviosController(EnvioRapidoDbContext db, IShipmentCalculatorService shipmentService)
         {
+            _db = db;
             _shipmentService = shipmentService;
         }
-        [HttpPost("calculate")]
+
+        [HttpPost("envios")]
         public async Task<IActionResult> Calculate([FromBody] EnviosDTO entrada, CancellationToken ct)
         {
             if (entrada is null)
@@ -32,6 +37,7 @@ namespace EnvioRapido.API.Controllers
                     Weight = entrada.Peso
                 }
             };
+            
 
             var result = await _shipmentService.CalculateAsync(req, ct);
             if (!result.Success)
@@ -39,6 +45,13 @@ namespace EnvioRapido.API.Controllers
                 return StatusCode(result.ErrorCode == "RATE_LIMITED" ? 429 : result.ErrorCode == "UNAUTHORIZED" ? 401 : 400, result);
             }
             return Ok(result);
+        }
+
+        [HttpGet("pedidos/{pedidoId}/status")]
+        public IActionResult GetShipmentStatus(int pedidoId)
+        {
+        
+            return Ok("Em desenvolvimento");
         }
     }
 }

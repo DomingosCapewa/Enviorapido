@@ -12,15 +12,15 @@ namespace EnvioRapido.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class AuthController : ControllerBase
+    public class UsuariosController : ControllerBase
     {
         private readonly EnvioRapidoDbContext _db;
         private readonly ITokenService _tokenService;
         private readonly IPasswordHasher<Usuario> _passwordHasher;
-        private readonly ILogger<AuthController> _logger;
+        private readonly ILogger<UsuariosController> _logger;
 
         private readonly IEnviarEmailService _enviarEmailService;
-        public AuthController(EnvioRapidoDbContext db, ITokenService tokenService, IPasswordHasher<Usuario> passwordHasher, IEnviarEmailService enviarEmailService, ILogger<AuthController> logger)
+        public UsuariosController(EnvioRapidoDbContext db, ITokenService tokenService, IPasswordHasher<Usuario> passwordHasher, IEnviarEmailService enviarEmailService, ILogger<UsuariosController> logger)
         {
             _db = db;
             _tokenService = tokenService;
@@ -84,7 +84,7 @@ namespace EnvioRapido.API.Controllers
                 _db.SaveChanges();
                 _logger.LogInformation("Tentando enviar e-mail para {Email}", registerDto.Email);
 
-                _ = System.Threading.Tasks.Task.Run(async () =>
+                _ = Task.Run(async () =>
                 {
                     try
                     {
@@ -139,6 +139,23 @@ namespace EnvioRapido.API.Controllers
                 _logger.LogError(ex, "Erro ao registrar usuário {Email}", registerDto.Email);
                 return BadRequest(new { Message = "Erro ao registrar usuário.", Details = ex.Message });
             }
+        }
+        [HttpPost("reset-password")]
+        public IActionResult ResetPassword()
+        {
+            return Ok("Endpoint de reset de senha - Em construção");
+        }
+
+        [HttpPost("change-password")]
+        public IActionResult ChangePassword()
+        {
+            return Ok("Endpoint de alteração de senha - Em construção");
+        }
+
+        [HttpDelete("delete-account")]
+        public IActionResult DeleteAccount()
+        {
+            return Ok("Endpoint de exclusão de conta - Em construção");
         }
     }
 }
