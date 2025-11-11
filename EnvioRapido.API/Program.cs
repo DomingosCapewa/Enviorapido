@@ -2,6 +2,7 @@ using System.Net.Http.Headers;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.OpenApi.Models;
 using System.Text;
+using System.Security.Cryptography;
 
 using Microsoft.EntityFrameworkCore;
 
@@ -51,6 +52,19 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         var jwtIssuer = builder.Configuration["Jwt:Issuer"] ?? "EnvioRapido";
         var jwtAudience = builder.Configuration["Jwt:Audience"] ?? "EnvioRapido";
 
+        if (string.IsNullOrWhiteSpace(jwtKey))
+        {
+            if (builder.Environment.IsDevelopment())
+            {
+                jwtKey = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
+                Console.WriteLine("[JWT][Aviso] Jwt:Key não configurada. Usando chave temporária (Development). Configure 'Jwt:Key' para ambientes reais.");
+            }
+            else
+            {
+                throw new InvalidOperationException("JWT signing key is missing. Configure 'Jwt:Key' via appsettings, environment variables, or User Secrets.");
+            }
+        }
+
         options.RequireHttpsMetadata = false; 
         options.SaveToken = true;
         options.TokenValidationParameters = new TokenValidationParameters
@@ -87,31 +101,21 @@ builder.Services.AddDbContext<EnvioRapidoDbContext>(options =>
 builder.Services.AddHttpClient<IcepApiService, CepApiService>(c =>
 c.BaseAddress = new Uri("https://viacep.com.br/")
 );
-
-
-builder.Services.AddHttpClient<ICotacaoApiService, CotacaoApiService>(c =>
+var melhorEnvioBase = builder.Configuration["MelhorEnvio:BaseUrl"] ?? "https://sandbox.melhorenvio.com.br";
+var melhorEnvioToken = builder.Configuration["MelhorEnvio:Token"] ?? string.Empty;
+var melhorEnvioUserAgent = builder.Configuration["MelhorEnvio:UserAgent"] ?? "EnvioRapidoAPI";
+builder.Services.AddHttpClient<IShipmentCalculatorService, MelhorEnvioShipmentService>(c =>
+{
+    c.BaseAddress = new Uri(melhorEnvioBase);
+    c.DefaultRequestHeaders.Accept.Clear();
+    c.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+    if (!string.IsNullOrWhiteSpace(melhorEnvioToken))
     {
-        var baseUrl = builder.Configuration["MelhorEnvio:BaseUrl"] ?? "https://sandbox.melhorenvio.com.br/api/v2/";
-        c.BaseAddress = new Uri(baseUrl);
-
-        c.DefaultRequestHeaders.Accept.Clear();
-        c.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-
-      
-        var userAgent = builder.Configuration["MelhorEnvio:UserAgent"] ?? "EnvioRapido (contato@exemplo.com)";
-        if (!c.DefaultRequestHeaders.UserAgent.TryParseAdd(userAgent))
-        {
-      
-            c.DefaultRequestHeaders.Add("User-Agent", userAgent);
-        }
-
-        var apiKey = builder.Configuration["MelhorEnvio:ApiKey"];
-        if (!string.IsNullOrWhiteSpace(apiKey))
-        {
-            c.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
-        }
+        c.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", melhorEnvioToken);
     }
-);
+    c.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", melhorEnvioUserAgent);
+});
+
 
 builder.Services.AddCors(options =>
 {

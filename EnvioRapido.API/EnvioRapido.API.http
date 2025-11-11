@@ -1,6 +1,20 @@
 @EnvioRapido.API_HostAddress = http://localhost:5105
+@jwt = COLOQUE_SEU_JWT_AQUI
 
 GET {{EnvioRapido.API_HostAddress}}/weatherforecast/
 Accept: application/json
 
 ###
+
+### Calcular frete - Melhor Envio (sandbox)
+POST {{EnvioRapido.API_HostAddress}}/shipment/calculate
+Authorization: Bearer {{jwt}}
+Accept: application/json
+Content-Type: application/json
+
+{
+	"from": { "postal_code": "01002001" },
+	"to": { "postal_code": "90570020" },
+	"package": { "height": 4, "width": 12, "length": 17, "weight": 0.3 }
+}
+
