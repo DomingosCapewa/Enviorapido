@@ -13,8 +13,13 @@ Accept: application/json
 Content-Type: application/json
 
 {
-	"from": { "postal_code": "01002001" },
-	"to": { "postal_code": "90570020" },
-	"package": { "height": 4, "width": 12, "length": 17, "weight": 0.3 }
+	"nomeRemitente": "Maria Silva",
+	"endereco": "Av. Paulista, 1000",
+	"cepOrigem": "01002001",
+	"cepDestino": "90570020",
+	"larguraCaixa": 12,
+	"alturaCaixa": 4,
+	"comprimentoCaixa": 17,
+	"peso": 0.3
 }
 

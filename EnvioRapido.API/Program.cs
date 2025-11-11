@@ -13,6 +13,8 @@ using EnvioRapido.Application.Interfaces;
 using EnvioRapido.Application.Services;
 
 using EnvioRapido.Infrastructure.Persistence;
+using Polly;
+using Polly.Extensions.Http;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -56,6 +58,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         {
             if (builder.Environment.IsDevelopment())
             {
+                // Gera uma chave temporária em desenvolvimento para evitar falhas de inicialização
                 jwtKey = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
                 Console.WriteLine("[JWT][Aviso] Jwt:Key não configurada. Usando chave temporária (Development). Configure 'Jwt:Key' para ambientes reais.");
             }
@@ -101,6 +104,8 @@ builder.Services.AddDbContext<EnvioRapidoDbContext>(options =>
 builder.Services.AddHttpClient<IcepApiService, CepApiService>(c =>
 c.BaseAddress = new Uri("https://viacep.com.br/")
 );
+
+// Melhor Envio shipment calculator HttpClient registration
 var melhorEnvioBase = builder.Configuration["MelhorEnvio:BaseUrl"] ?? "https://sandbox.melhorenvio.com.br";
 var melhorEnvioToken = builder.Configuration["MelhorEnvio:Token"] ?? string.Empty;
 var melhorEnvioUserAgent = builder.Configuration["MelhorEnvio:UserAgent"] ?? "EnvioRapidoAPI";
@@ -114,7 +119,24 @@ builder.Services.AddHttpClient<IShipmentCalculatorService, MelhorEnvioShipmentSe
         c.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", melhorEnvioToken);
     }
     c.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", melhorEnvioUserAgent);
-});
+})
+// Retry: 3 tentativas com backoff exponencial para 5xx e 429
+.AddPolicyHandler(HttpPolicyExtensions
+    .HandleTransientHttpError()
+    .OrResult(r => (int)r.StatusCode == 429)
+    .WaitAndRetryAsync(3, tentativa => TimeSpan.FromSeconds(Math.Pow(2, tentativa)),
+        (resultado, tempo, tentativa, contexto) =>
+        {
+            Console.WriteLine($"[Retry MelhorEnvio] Tentativa {tentativa} após {tempo.TotalSeconds}s. Status: {(resultado.Result?.StatusCode)} Erro: {resultado.Exception?.Message}");
+        }))
+// Circuit breaker: abre após 5 falhas consecutivas por 30s
+.AddPolicyHandler(HttpPolicyExtensions
+    .HandleTransientHttpError()
+    .OrResult(r => (int)r.StatusCode == 429)
+    .CircuitBreakerAsync(5, TimeSpan.FromSeconds(30),
+        onBreak: (resultado, duracao) => Console.WriteLine($"[CircuitBreaker MelhorEnvio] ABERTO por {duracao.TotalSeconds}s. Status: {(resultado.Result?.StatusCode)}"),
+        onReset: () => Console.WriteLine("[CircuitBreaker MelhorEnvio] RESETADO"),
+        onHalfOpen: () => Console.WriteLine("[CircuitBreaker MelhorEnvio] HALF-OPEN: próxima tentativa.")));
 
 
 builder.Services.AddCors(options =>

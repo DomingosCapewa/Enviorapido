@@ -5,6 +5,6 @@ namespace EnvioRapido.Application.Interfaces
 {
     public interface IShipmentCalculatorService
     {
-        Task<string> CalculateAsync(ShipmentCalculateRequestDTO request, CancellationToken ct = default);
+        Task<ShipmentCalculateResponseDTO> CalculateAsync(ShipmentCalculateRequestDTO request, CancellationToken ct = default);
     }
 }

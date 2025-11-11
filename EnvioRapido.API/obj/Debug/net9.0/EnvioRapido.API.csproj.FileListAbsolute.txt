@@ -135,3 +135,6 @@ C:\Users\dscw\My Private Documents\Desafio-api\EnvioRapido.API\bin\Debug\net9.0\
 C:\Users\dscw\My Private Documents\Desafio-api\EnvioRapido.API\bin\Debug\net9.0\Microsoft.IdentityModel.Protocols.OpenIdConnect.dll
 C:\Users\dscw\My Private Documents\Desafio-api\EnvioRapido.API\bin\Debug\net9.0\Microsoft.IdentityModel.Tokens.dll
 C:\Users\dscw\My Private Documents\Desafio-api\EnvioRapido.API\bin\Debug\net9.0\System.IdentityModel.Tokens.Jwt.dll
+c:\Users\dscw\My Private Documents\Desafio-api\EnvioRapido.API\bin\Debug\net9.0\Microsoft.Extensions.Http.Polly.dll
+c:\Users\dscw\My Private Documents\Desafio-api\EnvioRapido.API\bin\Debug\net9.0\Polly.dll
+c:\Users\dscw\My Private Documents\Desafio-api\EnvioRapido.API\bin\Debug\net9.0\Polly.Extensions.Http.dll
