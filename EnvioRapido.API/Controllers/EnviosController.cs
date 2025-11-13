@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 using System.IdentityModel.Tokens.Jwt;
 using EnvioRapido.Application.DTOs;
+using Microsoft.EntityFrameworkCore;
 using EnvioRapido.Application.Interfaces;
 using EnvioRapido.Infrastructure.Persistence;
 using EnvioRapido.Infrastructure.Repositories;
@@ -183,6 +184,62 @@ namespace EnvioRapido.API.Controllers
         {
         
             return Ok("Em desenvolvimento");
+        }
+
+        [HttpGet("envios/{id}")]
+        public async Task<IActionResult> GetEnvio(int id, CancellationToken ct)
+        {
+            var envio = await _envioRepository.Query()
+                .AsNoTracking()
+                .Include(e => e.Frete)
+                .Include(e => e.Usuario)
+                .FirstOrDefaultAsync(e => e.Id == id, ct);
+
+            if (envio == null)
+                return NotFound(new { Message = "Envio não encontrado." });
+
+            // resolve current user to ensure access
+            string? email = User?.FindFirst(JwtRegisteredClaimNames.Sub)?.Value
+                ?? User?.FindFirst(ClaimTypes.NameIdentifier)?.Value
+                ?? User?.FindFirst(ClaimTypes.Name)?.Value
+                ?? User?.FindFirst("email")?.Value
+                ?? User?.FindFirst("unique_name")?.Value
+                ?? User?.Identity?.Name;
+
+            if (string.IsNullOrWhiteSpace(email))
+                return Unauthorized(new { Message = "Usuário não identificado no token." });
+
+            var usuario = await _usuarioRepository.FindByEmailAsync(email, ct);
+            if (usuario == null)
+                return Unauthorized(new { Message = "Usuário não encontrado." });
+
+            if (envio.UsuarioId != usuario.Id)
+                return Forbid();
+
+            var frete = envio.Frete;
+            var freteResponse = frete == null ? null : new
+            {
+                valorPAC = frete.ValorPAC.ToString("F2", System.Globalization.CultureInfo.InvariantCulture),
+                prazoPAC = frete.PrazoPAC.ToString(),
+                valorSEDEX = frete.ValorSEDEX.ToString("F2", System.Globalization.CultureInfo.InvariantCulture),
+                prazoSEDEX = frete.PrazoSEDEX.ToString()
+            };
+
+            var response = new
+            {
+                nomeRemetente = envio.NomeRemetente,
+                endereco = envio.Endereco,
+                cepOrigem = envio.CepOrigem,
+                cepDestino = envio.CepDestino,
+                larguraCaixa = envio.LarguraCaixa,
+                alturaCaixa = envio.AlturaCaixa,
+                comprimentoCaixa = envio.ComprimentoCaixa,
+                dataEnvio = envio.DataEnvio,
+                usuarioId = envio.UsuarioId,
+                frete = freteResponse
+            };
+
+            return Ok(response);
         }
     }
 }

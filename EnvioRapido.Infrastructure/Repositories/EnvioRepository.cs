@@ -1,8 +1,6 @@
 using EnvioRapido.Domain.Models;
 using EnvioRapido.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
-using System.Collections.Generic;
-using System.Linq;
 
 namespace EnvioRapido.Infrastructure.Repositories
 {

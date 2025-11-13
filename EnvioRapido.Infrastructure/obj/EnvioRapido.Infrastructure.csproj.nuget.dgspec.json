@@ -1,7 +1,7 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Infrastructure\\EnvioRapido.Infrastructure.csproj": {}
+    "c:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Infrastructure\\EnvioRapido.Infrastructure.csproj": {}
   },
   "projects": {
     "c:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Domain\\EnvioRapido.Domain.csproj": {
@@ -63,14 +63,14 @@
         }
       }
     },
-    "C:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Infrastructure\\EnvioRapido.Infrastructure.csproj": {
+    "c:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Infrastructure\\EnvioRapido.Infrastructure.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Infrastructure\\EnvioRapido.Infrastructure.csproj",
+        "projectUniqueName": "c:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Infrastructure\\EnvioRapido.Infrastructure.csproj",
         "projectName": "EnvioRapido.Infrastructure",
-        "projectPath": "C:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Infrastructure\\EnvioRapido.Infrastructure.csproj",
+        "projectPath": "c:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Infrastructure\\EnvioRapido.Infrastructure.csproj",
         "packagesPath": "C:\\Users\\dscw\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Infrastructure\\obj\\",
+        "outputPath": "c:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Infrastructure\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\dscw\\AppData\\Roaming\\NuGet\\NuGet.Config"

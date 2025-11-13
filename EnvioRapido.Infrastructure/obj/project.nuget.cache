@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "Wej9hVzboNA=",
+  "dgSpecHash": "udOR34ssXIc=",
   "success": true,
-  "projectFilePath": "C:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Infrastructure\\EnvioRapido.Infrastructure.csproj",
+  "projectFilePath": "c:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Infrastructure\\EnvioRapido.Infrastructure.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\dscw\\.nuget\\packages\\humanizer.core\\2.14.1\\humanizer.core.2.14.1.nupkg.sha512",
     "C:\\Users\\dscw\\.nuget\\packages\\microsoft.bcl.asyncinterfaces\\7.0.0\\microsoft.bcl.asyncinterfaces.7.0.0.nupkg.sha512",
