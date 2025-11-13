@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "c:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.API\\EnvioRapido.API.csproj": {}
+    "C:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.API\\EnvioRapido.API.csproj": {}
   },
   "projects": {
-    "c:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.API\\EnvioRapido.API.csproj": {
+    "C:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.API\\EnvioRapido.API.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "c:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.API\\EnvioRapido.API.csproj",
+        "projectUniqueName": "C:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.API\\EnvioRapido.API.csproj",
         "projectName": "EnvioRapido.API",
-        "projectPath": "c:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.API\\EnvioRapido.API.csproj",
+        "projectPath": "C:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.API\\EnvioRapido.API.csproj",
         "packagesPath": "C:\\Users\\dscw\\.nuget\\packages\\",
-        "outputPath": "c:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.API\\obj\\",
+        "outputPath": "C:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.API\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\dscw\\AppData\\Roaming\\NuGet\\NuGet.Config"
@@ -26,11 +26,11 @@
           "net9.0": {
             "targetAlias": "net9.0",
             "projectReferences": {
-              "c:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Application\\EnvioRapido.Application.csproj": {
-                "projectPath": "c:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Application\\EnvioRapido.Application.csproj"
+              "C:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Application\\EnvioRapido.Application.csproj": {
+                "projectPath": "C:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Application\\EnvioRapido.Application.csproj"
               },
-              "c:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Infrastructure\\EnvioRapido.Infrastructure.csproj": {
-                "projectPath": "c:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Infrastructure\\EnvioRapido.Infrastructure.csproj"
+              "C:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Infrastructure\\EnvioRapido.Infrastructure.csproj": {
+                "projectPath": "C:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Infrastructure\\EnvioRapido.Infrastructure.csproj"
               }
             }
           }
@@ -99,14 +99,14 @@
         }
       }
     },
-    "c:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Application\\EnvioRapido.Application.csproj": {
+    "C:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Application\\EnvioRapido.Application.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "c:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Application\\EnvioRapido.Application.csproj",
+        "projectUniqueName": "C:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Application\\EnvioRapido.Application.csproj",
         "projectName": "EnvioRapido.Application",
-        "projectPath": "c:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Application\\EnvioRapido.Application.csproj",
+        "projectPath": "C:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Application\\EnvioRapido.Application.csproj",
         "packagesPath": "C:\\Users\\dscw\\.nuget\\packages\\",
-        "outputPath": "c:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Application\\obj\\",
+        "outputPath": "C:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Application\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\dscw\\AppData\\Roaming\\NuGet\\NuGet.Config"
@@ -121,8 +121,8 @@
           "net9.0": {
             "targetAlias": "net9.0",
             "projectReferences": {
-              "c:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Domain\\EnvioRapido.Domain.csproj": {
-                "projectPath": "c:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Domain\\EnvioRapido.Domain.csproj"
+              "C:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Domain\\EnvioRapido.Domain.csproj": {
+                "projectPath": "C:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Domain\\EnvioRapido.Domain.csproj"
               }
             }
           }
@@ -176,14 +176,14 @@
         }
       }
     },
-    "c:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Domain\\EnvioRapido.Domain.csproj": {
+    "C:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Domain\\EnvioRapido.Domain.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "c:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Domain\\EnvioRapido.Domain.csproj",
+        "projectUniqueName": "C:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Domain\\EnvioRapido.Domain.csproj",
         "projectName": "EnvioRapido.Domain",
-        "projectPath": "c:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Domain\\EnvioRapido.Domain.csproj",
+        "projectPath": "C:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Domain\\EnvioRapido.Domain.csproj",
         "packagesPath": "C:\\Users\\dscw\\.nuget\\packages\\",
-        "outputPath": "c:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Domain\\obj\\",
+        "outputPath": "C:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Domain\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\dscw\\AppData\\Roaming\\NuGet\\NuGet.Config"
@@ -235,14 +235,14 @@
         }
       }
     },
-    "c:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Infrastructure\\EnvioRapido.Infrastructure.csproj": {
+    "C:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Infrastructure\\EnvioRapido.Infrastructure.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "c:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Infrastructure\\EnvioRapido.Infrastructure.csproj",
+        "projectUniqueName": "C:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Infrastructure\\EnvioRapido.Infrastructure.csproj",
         "projectName": "EnvioRapido.Infrastructure",
-        "projectPath": "c:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Infrastructure\\EnvioRapido.Infrastructure.csproj",
+        "projectPath": "C:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Infrastructure\\EnvioRapido.Infrastructure.csproj",
         "packagesPath": "C:\\Users\\dscw\\.nuget\\packages\\",
-        "outputPath": "c:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Infrastructure\\obj\\",
+        "outputPath": "C:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Infrastructure\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\dscw\\AppData\\Roaming\\NuGet\\NuGet.Config"
@@ -257,8 +257,8 @@
           "net9.0": {
             "targetAlias": "net9.0",
             "projectReferences": {
-              "c:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Domain\\EnvioRapido.Domain.csproj": {
-                "projectPath": "c:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Domain\\EnvioRapido.Domain.csproj"
+              "C:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Domain\\EnvioRapido.Domain.csproj": {
+                "projectPath": "C:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Domain\\EnvioRapido.Domain.csproj"
               }
             }
           }

@@ -179,11 +179,17 @@ namespace EnvioRapido.API.Controllers
             }
         }
 
-        [HttpGet("pedidos/{pedidoId}/status")]
-        public IActionResult GetShipmentStatus(int pedidoId)
+        [HttpGet("envios")]
+        public async Task<IActionResult> PegarTodosEnvios()
         {
-        
-            return Ok("Em desenvolvimento");
+            var envios = await _envioRepository.Query()
+                .AsNoTracking()
+                .Include(e => e.Frete)
+                .Include(e => e.Usuario)
+                .ToListAsync();
+
+            return Ok(envios);
+           
         }
 
         [HttpGet("envios/{id}")]

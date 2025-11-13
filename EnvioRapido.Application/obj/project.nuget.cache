@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "of8HUbnqEn4=",
+  "dgSpecHash": "AbLJirE8JBI=",
   "success": true,
-  "projectFilePath": "c:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Application\\EnvioRapido.Application.csproj",
+  "projectFilePath": "C:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Application\\EnvioRapido.Application.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\dscw\\.nuget\\packages\\microsoft.aspnetcore.authentication.jwtbearer\\9.0.10\\microsoft.aspnetcore.authentication.jwtbearer.9.0.10.nupkg.sha512",
     "C:\\Users\\dscw\\.nuget\\packages\\microsoft.extensions.configuration\\8.0.0\\microsoft.extensions.configuration.8.0.0.nupkg.sha512",

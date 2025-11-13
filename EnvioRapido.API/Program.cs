@@ -95,6 +95,7 @@ builder.Services.AddScoped<EnviarEmailService>();
 
 var configuredConnection = builder.Configuration.GetConnectionString("DefaultConnection");
 
+
 builder.Services.AddDbContext<EnvioRapidoDbContext>(options =>
     options.UseMySql(
         configuredConnection,
@@ -168,24 +169,6 @@ app.UseAuthorization();
 app.MapControllers();
 
 
-
-try
-{
-    using var scope = app.Services.CreateScope();
-    var cepService = scope.ServiceProvider.GetRequiredService<IcepApiService>();
-    string cepInformado = "01001000"; 
-    var cepResult = await cepService.GetAddressByCepAsync(cepInformado);
-    if (cepResult != null)
-    {
-        Console.WriteLine($"CEP: {cepResult.Cep} - {cepResult.Logradouro}, {cepResult.Bairro} - {cepResult.Localidade}/{cepResult.Uf}");
-    }
-}
-catch (Exception e)
-{
-    Console.WriteLine("Erro na consulta do cep: " + e.Message);
-}
-
-
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -193,14 +176,15 @@ if (app.Environment.IsDevelopment())
     {
         c.SwaggerEndpoint("/swagger/v1/swagger.json", "EnvioRápido API V1");
     });
+    app.MapGet("/", () => Results.Redirect("/swagger"));
 }
-
-
-app.MapGet("/", () =>
+else
 {
-   return Results.Ok("Olá! A API EnvioRápido está funcionando corretamente, Acesse o Swagger em /swagger para mais informações.");
-});
-
+    app.MapGet("/", () =>
+    {
+       return Results.Ok("Olá! A API EnvioRápido está funcionando corretamente, acesse a documentação quando disponível.");
+    });
+}
 
 app.Run();
 

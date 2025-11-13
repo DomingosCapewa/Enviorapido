@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("EnvioRapido.Domain")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+2177a6c77a68b3e9cda0830dd07ab1c3811c9a33")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+52368bb196197d05cc64911f07c430c095866fd1")]
 [assembly: System.Reflection.AssemblyProductAttribute("EnvioRapido.Domain")]
 [assembly: System.Reflection.AssemblyTitleAttribute("EnvioRapido.Domain")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

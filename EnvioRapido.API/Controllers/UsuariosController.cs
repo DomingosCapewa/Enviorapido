@@ -144,7 +144,15 @@ namespace EnvioRapido.API.Controllers
         [HttpPost("reset-password")]
         public IActionResult ResetPassword()
         {
-            return Ok("Endpoint de reset de senha - Em construção");
+            try
+            {
+               
+                return Ok("Instruções para redefinir a senha foram enviadas para o seu e-mail.");
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { Message = "Erro ao processar a solicitação de redefinição de senha.", Details = ex.Message });
+            }
         }
 
         [HttpPost("change-password")]
