@@ -13,6 +13,7 @@ using EnvioRapido.Application.Interfaces;
 using EnvioRapido.Application.Services;
 
 using EnvioRapido.Infrastructure.Persistence;
+using EnvioRapido.Infrastructure.Repositories;
 using Polly;
 using Polly.Extensions.Http;
 
@@ -95,14 +96,20 @@ builder.Services.AddScoped<EnviarEmailService>();
 var configuredConnection = builder.Configuration.GetConnectionString("DefaultConnection");
 
 builder.Services.AddDbContext<EnvioRapidoDbContext>(options =>
-     options.UseMySql(
+    options.UseMySql(
         configuredConnection,
         ServerVersion.AutoDetect(configuredConnection)
     ));
 
+builder.Services.AddScoped(typeof(IRepository<>), typeof(GenericRepository<>));
+builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+builder.Services.AddScoped<IEnvioRepository, EnvioRepository>();
+builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
+
 builder.Services.AddHttpClient<IcepApiService, CepApiService>(c =>
 c.BaseAddress = new Uri("https://viacep.com.br/")
 );
+
 var melhorEnvioBase = builder.Configuration["MelhorEnvio:BaseUrl"] ?? "https://sandbox.melhorenvio.com.br";
 var melhorEnvioToken = builder.Configuration["MelhorEnvio:Token"] ?? string.Empty;
 var melhorEnvioUserAgent = builder.Configuration["MelhorEnvio:UserAgent"] ?? "EnvioRapidoAPI";

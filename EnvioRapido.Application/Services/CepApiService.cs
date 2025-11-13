@@ -1,6 +1,8 @@
 using System.Text.Json;
 using EnvioRapido.Application.Interfaces;
 using EnvioRapido.Domain.Models;
+using Microsoft.AspNetCore.Http.HttpResults;
+
 
 
 namespace EnvioRapido.Application.Services
@@ -25,7 +27,7 @@ namespace EnvioRapido.Application.Services
          
             if (doc.RootElement.TryGetProperty("erro", out var erroProp) && erroProp.ValueKind == JsonValueKind.True)
             {
-                return null;
+                return null ; //cep invalido
             }
             var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
             var dto = JsonSerializer.Deserialize<CepResponse>(doc.RootElement.GetRawText(), options);

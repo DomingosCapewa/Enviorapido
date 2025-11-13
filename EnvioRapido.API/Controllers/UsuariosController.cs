@@ -5,6 +5,7 @@ using EnvioRapido.Application.DTOs;
 using EnvioRapido.Application.Interfaces;
 using EnvioRapido.Domain.Models;
 using EnvioRapido.Infrastructure.Persistence;
+using EnvioRapido.Infrastructure.Repositories;
 
 
 
@@ -14,15 +15,17 @@ namespace EnvioRapido.API.Controllers
     [Route("api/[controller]")]
     public class UsuariosController : ControllerBase
     {
-        private readonly EnvioRapidoDbContext _db;
+    private readonly IUsuarioRepository _usuarioRepository;
+        private readonly IUnitOfWork _unitOfWork;
         private readonly ITokenService _tokenService;
         private readonly IPasswordHasher<Usuario> _passwordHasher;
         private readonly ILogger<UsuariosController> _logger;
 
         private readonly IEnviarEmailService _enviarEmailService;
-        public UsuariosController(EnvioRapidoDbContext db, ITokenService tokenService, IPasswordHasher<Usuario> passwordHasher, IEnviarEmailService enviarEmailService, ILogger<UsuariosController> logger)
+        public UsuariosController(IUsuarioRepository usuarioRepository, IUnitOfWork unitOfWork, ITokenService tokenService, IPasswordHasher<Usuario> passwordHasher, IEnviarEmailService enviarEmailService, ILogger<UsuariosController> logger)
         {
-            _db = db;
+            _usuarioRepository = usuarioRepository;
+            _unitOfWork = unitOfWork;
             _tokenService = tokenService;
             _passwordHasher = passwordHasher;
             _enviarEmailService = enviarEmailService;
@@ -30,23 +33,21 @@ namespace EnvioRapido.API.Controllers
         }
 
         [HttpPost("login")]
-        public IActionResult Login([FromBody] UsuarioLoginDTO credenciais)
+        public async Task<IActionResult> Login([FromBody] UsuarioLoginDTO credenciais)
         {
             try
             {
-                var usuario = _db.Usuarios.FirstOrDefault(u => u.Email == credenciais.Email);
+                var usuario = await _usuarioRepository.FindByEmailAsync(credenciais.Email);
                 if (usuario == null)
                     return Unauthorized(new { Mensagem = "Credenciais inválidas" });
 
-
                 var verifyResult = _passwordHasher.VerifyHashedPassword(usuario, usuario.SenhaHash ?? string.Empty, credenciais.Senha);
-
 
                 if (verifyResult == PasswordVerificationResult.Failed && usuario.SenhaHash == credenciais.Senha)
                 {
 
                     usuario.SenhaHash = _passwordHasher.HashPassword(usuario, credenciais.Senha);
-                    _db.SaveChanges();
+                    await _unitOfWork.SaveChangesAsync();
                 }
                 else if (verifyResult == PasswordVerificationResult.Failed)
                 {
@@ -67,7 +68,7 @@ namespace EnvioRapido.API.Controllers
         {
             try
             {
-                if (_db.Usuarios.Any(u => u.Email == registerDto.Email))
+                if (await _usuarioRepository.EmailExistsAsync(registerDto.Email))
                 {
                     return BadRequest(new { Message = "Já existe um usuário com esse e-mail." });
                 }
@@ -80,8 +81,8 @@ namespace EnvioRapido.API.Controllers
 
                 usuario.SenhaHash = _passwordHasher.HashPassword(usuario, registerDto.Senha);
 
-                _db.Usuarios.Add(usuario);
-                _db.SaveChanges();
+                await _usuarioRepository.AddAsync(usuario);
+                await _unitOfWork.SaveChangesAsync();
                 _logger.LogInformation("Tentando enviar e-mail para {Email}", registerDto.Email);
 
                 _ = Task.Run(async () =>

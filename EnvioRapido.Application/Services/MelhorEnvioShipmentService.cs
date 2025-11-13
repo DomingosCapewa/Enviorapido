@@ -54,8 +54,7 @@ namespace EnvioRapido.Application.Services
             });
 
             httpRequest.Content = new StringContent(json, Encoding.UTF8, "application/json");
-
-            // Log sanitized payload and time
+            
             _logger.LogInformation("[MelhorEnvio] Calculando frete. FromCep={FromCep} ToCep={ToCep} HxWxL={H}x{W}x{L} Weight={Weight}", fromCep, toCep, request.Package.Height, request.Package.Width, request.Package.Length, request.Package.Weight);
             var sw = Stopwatch.StartNew();
 
