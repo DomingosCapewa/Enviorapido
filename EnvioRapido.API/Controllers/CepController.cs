@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 using EnvioRapido.Application.Interfaces;
+
 using EnvioRapido.Domain.Models;
 
 namespace EnvioRapido.API.Controllers
@@ -18,8 +19,37 @@ namespace EnvioRapido.API.Controllers
         public async Task<ActionResult<CepResponse>> Get(string cep)
         {
             var result = await _cepService.GetAddressByCepAsync(cep);
-            if (result == null) return NotFound();
-            return Ok(result);
+            if (result == null)
+                return StatusCode(500, new ErrorResponse { Message = "Resultado inesperado do serviço de CEP" });
+
+            if (result.IsInvalid)
+                return BadRequest(new ErrorResponse { Message = result.Message ?? "CEP inválido" });
+
+            if (result.IsNotFound)
+                return NotFound(new ErrorResponse { Message = result.Message ?? "CEP não encontrado" });
+
+            if (result.Success && result.Cep != null)
+            {
+                if (IsEmptyCep(result.Cep))
+                    return NotFound(new ErrorResponse { Message = result.Message ?? "CEP não encontrado" });
+
+                return Ok(result.Cep);
+            }
+
+            return StatusCode(502, new ErrorResponse { Message = result.Message ?? "Erro ao consultar serviço de CEP" });
+        }
+
+        private static bool IsEmptyCep(CepResponse cep)
+        {
+            if (cep == null) return true;
+            return string.IsNullOrWhiteSpace(cep.Cep)
+                && string.IsNullOrWhiteSpace(cep.Logradouro)
+                && string.IsNullOrWhiteSpace(cep.Complemento)
+                && string.IsNullOrWhiteSpace(cep.Bairro)
+                && string.IsNullOrWhiteSpace(cep.Localidade)
+                && string.IsNullOrWhiteSpace(cep.Uf)
+                && string.IsNullOrWhiteSpace(cep.Ibge)
+                && string.IsNullOrWhiteSpace(cep.Gia);
         }
     }
 }

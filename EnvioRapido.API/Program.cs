@@ -1,26 +1,32 @@
-using System.Net.Http.Headers;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.OpenApi.Models;
-using System.Text;
-using System.Security.Cryptography;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 
 using Microsoft.EntityFrameworkCore;
-
-using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi.Models;
+
+using System.Net.Http.Headers;
+using System.Text;
+using System.Security.Cryptography;
+using System.Text.Json.Serialization;
+
+using Polly.Extensions.Http;
+using Polly;
 
 using EnvioRapido.Application.Interfaces;
 using EnvioRapido.Application.Services;
 
 using EnvioRapido.Infrastructure.Persistence;
 using EnvioRapido.Infrastructure.Repositories;
-using Polly;
-using Polly.Extensions.Http;
 
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
+    });
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
@@ -114,7 +120,7 @@ c.BaseAddress = new Uri("https://viacep.com.br/")
 var melhorEnvioBase = builder.Configuration["MelhorEnvio:BaseUrl"] ?? "https://sandbox.melhorenvio.com.br";
 var melhorEnvioToken = builder.Configuration["MelhorEnvio:Token"] ?? string.Empty;
 var melhorEnvioUserAgent = builder.Configuration["MelhorEnvio:UserAgent"] ?? "EnvioRapidoAPI";
-builder.Services.AddHttpClient<IShipmentCalculatorService, MelhorEnvioShipmentService>(c =>
+builder.Services.AddHttpClient<ICalculoEnvioService, CalculoEnvioService>(c =>
 {
     c.BaseAddress = new Uri(melhorEnvioBase);
     c.DefaultRequestHeaders.Accept.Clear();

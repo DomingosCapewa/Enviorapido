@@ -1,14 +1,13 @@
-using System;
-using System.Collections.Generic;
-using System.Threading;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
 using System.Security.Claims;
 using System.IdentityModel.Tokens.Jwt;
+
 using EnvioRapido.Application.DTOs;
-using Microsoft.EntityFrameworkCore;
 using EnvioRapido.Application.Interfaces;
-using EnvioRapido.Infrastructure.Persistence;
+using EnvioRapido.Domain.Models;
 using EnvioRapido.Infrastructure.Repositories;
 
 namespace EnvioRapido.API.Controllers
@@ -21,16 +20,16 @@ namespace EnvioRapido.API.Controllers
     {
     private readonly IEnvioRepository _envioRepository;
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IShipmentCalculatorService _shipmentService;
+    private readonly ICalculoEnvioService _calculoEnvioService;
     private readonly IcepApiService _cepService;
-    private readonly IRepository<Domain.Models.Frete> _freteRepository;
+    private readonly IRepository<Frete> _freteRepository;
     private readonly IUsuarioRepository _usuarioRepository;
 
-        public EnviosController(IEnvioRepository envioRepository, IUnitOfWork unitOfWork, IShipmentCalculatorService shipmentService, IcepApiService cepService, IRepository<Domain.Models.Frete> freteRepository, IUsuarioRepository usuarioRepository)
+        public EnviosController(IEnvioRepository envioRepository, IUnitOfWork unitOfWork, ICalculoEnvioService calculoEnvioService, IcepApiService cepService, IRepository<Frete> freteRepository, IUsuarioRepository usuarioRepository)
         {
             _envioRepository = envioRepository;
             _unitOfWork = unitOfWork;
-            _shipmentService = shipmentService;
+            _calculoEnvioService = calculoEnvioService;
             _cepService = cepService;
             _freteRepository = freteRepository;
             _usuarioRepository = usuarioRepository;
@@ -51,28 +50,34 @@ namespace EnvioRapido.API.Controllers
             if (entrada.Peso <= 0) missing.Add(nameof(entrada.Peso));
 
             if (missing.Count > 0)
-                return BadRequest(new { Message = "Campos obrigatórios ausentes ou inválidos.", Missing = missing });
-            var origem = await _cepService.GetAddressByCepAsync(entrada.CepOrigem);
-            if (origem == null)
-                return BadRequest(new { Message = "CEP de origem inválido." });
+                return BadRequest(new { messagem = "Campos obrigatórios ausentes ou inválidos.", Missing = missing });
+            var origemResult = await _cepService.GetAddressByCepAsync(entrada.CepOrigem);
+            if (origemResult == null)
+                return StatusCode(500, new ErrorResponse { Message = "Erro inesperado ao consultar o CEP de origem." });
+            if (origemResult.IsInvalid || origemResult.IsNotFound)
+                return BadRequest(new ErrorResponse { Message = "CEP de origem inválido." });
+            if (!origemResult.Success)
+                return StatusCode(502, new ErrorResponse { Message = origemResult.Message ?? "Erro ao consultar serviço de CEP." });
 
-            var destino = await _cepService.GetAddressByCepAsync(entrada.CepDestino);
-            if (destino == null)
-                return BadRequest(new { Message = "CEP de destino inválido." });
+            var destinoResult = await _cepService.GetAddressByCepAsync(entrada.CepDestino);
+            if (destinoResult == null)
+                return StatusCode(500, new ErrorResponse { Message = "Erro inesperado ao consultar o CEP de destino." });
+            if (destinoResult.IsInvalid || destinoResult.IsNotFound)
+                return BadRequest(new ErrorResponse { Message = "CEP de destino inválido." });
+            if (!destinoResult.Success)
+                return StatusCode(502, new ErrorResponse { Message = destinoResult.Message ?? "Erro ao consultar serviço de CEP." });
             try
             {
-                var envio = new EnvioRapido.Domain.Models.Envio
+                var envio = new Envio
                 {
                     NomeRemetente = entrada.NomeRemetente,
                     Endereco = entrada.Endereco,
-                    CepOrigem = origem.Cep ?? entrada.CepOrigem,
-                    CepDestino = destino.Cep ?? entrada.CepDestino,
+                    CepOrigem = origemResult.Cep?.Cep ?? entrada.CepOrigem,
+                    CepDestino = destinoResult.Cep?.Cep ?? entrada.CepDestino,
                     AlturaCaixa = (int)Math.Ceiling(entrada.AlturaCaixa),
                     LarguraCaixa = (int)Math.Ceiling(entrada.LarguraCaixa),
                     ComprimentoCaixa = (int)Math.Ceiling(entrada.ComprimentoCaixa),
                 };
-
-                // Resolve current user from JWT - try multiple common claim types (sub, nameidentifier, name, email, unique_name)
                 string? email = User?.FindFirst(JwtRegisteredClaimNames.Sub)?.Value
                     ?? User?.FindFirst(ClaimTypes.NameIdentifier)?.Value
                     ?? User?.FindFirst(ClaimTypes.Name)?.Value
@@ -81,13 +86,13 @@ namespace EnvioRapido.API.Controllers
                     ?? User?.Identity?.Name;
                 if (string.IsNullOrWhiteSpace(email))
                 {
-                    return Unauthorized(new { Message = "Usuário não identificado no token." });
+                    return Unauthorized(new { messagem = "Usuário não identificado no token." });
                 }
 
                 var usuario = await _usuarioRepository.FindByEmailAsync(email, ct);
                 if (usuario == null)
                 {
-                    return Unauthorized(new { Message = "Usuário não encontrado." });
+                    return Unauthorized(new { messagem = "Usuário não encontrado." });
                 }
 
                 envio.UsuarioId = usuario.Id;
@@ -105,7 +110,7 @@ namespace EnvioRapido.API.Controllers
                     }
                 };
 
-                var result = await _shipmentService.CalculateAsync(req, ct);
+                var result = await _calculoEnvioService.CalculateAsync(req, ct);
                 if (!result.Success)
                 {
                     return StatusCode(result.ErrorCode == "RATE_LIMITED" ? 429 : result.ErrorCode == "UNAUTHORIZED" ? 401 : 400, result);
@@ -138,7 +143,7 @@ namespace EnvioRapido.API.Controllers
                     }
                 }
 
-                var frete = new EnvioRapido.Domain.Models.Frete
+                var frete = new Frete
                 {
                     ValorPAC = valorPac,
                     PrazoPAC = prazoPac,
@@ -175,20 +180,16 @@ namespace EnvioRapido.API.Controllers
                 var inner = ex.InnerException?.Message;
                 var inner2 = ex.InnerException?.InnerException?.Message;
                 var details = new { Exception = ex.Message, Inner = inner, Inner2 = inner2 };
-                return BadRequest(new { Message = "Erro ao processar o envio.", Details = details });
+                return BadRequest(new { messagem = "Erro ao processar o envio.", Details = details });
             }
         }
 
         [HttpGet("envios")]
         public async Task<IActionResult> PegarTodosEnvios()
         {
-            var envios = await _envioRepository.Query()
-                .AsNoTracking()
-                .Include(e => e.Frete)
-                .Include(e => e.Usuario)
-                .ToListAsync();
+            var envios = await _envioRepository.PegarTodosAsync();
 
-            return Ok(envios);
+            return Ok(new{Mensagem = "Envios recuperados com sucesso", Envios = envios});
            
         }
 
@@ -202,9 +203,8 @@ namespace EnvioRapido.API.Controllers
                 .FirstOrDefaultAsync(e => e.Id == id, ct);
 
             if (envio == null)
-                return NotFound(new { Message = "Envio não encontrado." });
+                return NotFound(new { messagem = "Envio não encontrado." });
 
-            // resolve current user to ensure access
             string? email = User?.FindFirst(JwtRegisteredClaimNames.Sub)?.Value
                 ?? User?.FindFirst(ClaimTypes.NameIdentifier)?.Value
                 ?? User?.FindFirst(ClaimTypes.Name)?.Value
@@ -213,11 +213,11 @@ namespace EnvioRapido.API.Controllers
                 ?? User?.Identity?.Name;
 
             if (string.IsNullOrWhiteSpace(email))
-                return Unauthorized(new { Message = "Usuário não identificado no token." });
+                return Unauthorized(new { messagem = "Usuário não identificado no token." });
 
             var usuario = await _usuarioRepository.FindByEmailAsync(email, ct);
             if (usuario == null)
-                return Unauthorized(new { Message = "Usuário não encontrado." });
+                return Unauthorized(new { messagem = "Usuário não encontrado." });
 
             if (envio.UsuarioId != usuario.Id)
                 return Forbid();

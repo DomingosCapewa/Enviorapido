@@ -10,23 +10,23 @@ using System.Globalization;
 
 namespace EnvioRapido.Application.Services
 {
-    public class MelhorEnvioShipmentService : IShipmentCalculatorService
+    public class CalculoEnvioService : ICalculoEnvioService
     {
         private readonly HttpClient _httpClient;
-        private readonly ILogger<MelhorEnvioShipmentService> _logger;
-        public MelhorEnvioShipmentService(HttpClient httpClient, ILogger<MelhorEnvioShipmentService> logger)
+        private readonly ILogger<CalculoEnvioService> _logger;
+        public CalculoEnvioService(HttpClient httpClient, ILogger<CalculoEnvioService> logger)
         {
             _httpClient = httpClient;
             _logger = logger;
         }
 
-        public async Task<ShipmentCalculateResponseDTO> CalculateAsync(ShipmentCalculateRequestDTO request, CancellationToken ct = default)
+        public async Task<CalculoEnvioResponseDTO> CalculateAsync(ShipmentCalculateRequestDTO request, CancellationToken ct = default)
         {
             string fromCep = new string((request?.From?.PostalCode ?? string.Empty).Where(char.IsDigit).ToArray());
             string toCep = new string((request?.To?.PostalCode ?? string.Empty).Where(char.IsDigit).ToArray());
             if (fromCep.Length != 8 || toCep.Length != 8)
             {
-                return new ShipmentCalculateResponseDTO
+                return new CalculoEnvioResponseDTO
                 {
                     Success = false,
                     ErrorCode = "INVALID_CEP",
@@ -35,7 +35,7 @@ namespace EnvioRapido.Application.Services
             }
             if (request?.Package == null || request.Package.Height <= 0 || request.Package.Width <= 0 || request.Package.Length <= 0 || request.Package.Weight <= 0)
             {
-                return new ShipmentCalculateResponseDTO
+                return new CalculoEnvioResponseDTO
                 {
                     Success = false,
                     ErrorCode = "INVALID_DIMENSIONS",
@@ -64,22 +64,22 @@ namespace EnvioRapido.Application.Services
 
             if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
             {
-                return new ShipmentCalculateResponseDTO { Success = false, ErrorCode = "UNAUTHORIZED", ErrorMessage = "Token inválido ou ausente para Melhor Envio." };
+                return new CalculoEnvioResponseDTO { Success = false, ErrorCode = "UNAUTHORIZED", ErrorMessage = "Token inválido ou ausente para Melhor Envio." };
             }
             if ((int)response.StatusCode == 429)
             {
-                return new ShipmentCalculateResponseDTO { Success = false, ErrorCode = "RATE_LIMITED", ErrorMessage = "Limite de requisições excedido. Tente novamente mais tarde." };
+                return new CalculoEnvioResponseDTO { Success = false, ErrorCode = "RATE_LIMITED", ErrorMessage = "Limite de requisições excedido. Tente novamente mais tarde." };
             }
             if (!response.IsSuccessStatusCode)
             {
                 var err = await response.Content.ReadAsStringAsync(ct);
-                return new ShipmentCalculateResponseDTO { Success = false, ErrorCode = ((int)response.StatusCode).ToString(), ErrorMessage = string.IsNullOrWhiteSpace(err) ? response.ReasonPhrase : err };
+                return new CalculoEnvioResponseDTO { Success = false, ErrorCode = ((int)response.StatusCode).ToString(), ErrorMessage = string.IsNullOrWhiteSpace(err) ? response.ReasonPhrase : err };
             }
 
             await using var stream = await response.Content.ReadAsStreamAsync(ct);
             using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: ct);
 
-            var offers = new List<ShipmentOfferDTO>();
+            var offers = new List<EnvioOfferDTO>();
             if (doc.RootElement.ValueKind == JsonValueKind.Array)
             {
                 foreach (var item in doc.RootElement.EnumerateArray())
@@ -134,7 +134,7 @@ namespace EnvioRapido.Application.Services
                         };
                     }
 
-                    var offer = new ShipmentOfferDTO
+                    var offer = new EnvioOfferDTO
                     {
                         Id = item.TryGetProperty("id", out var idEl) ? FlexString(idEl) : null,
                         Name = item.TryGetProperty("name", out var nameEl) ? FlexString(nameEl) : null,
@@ -150,7 +150,7 @@ namespace EnvioRapido.Application.Services
                 }
             }
 
-            return new ShipmentCalculateResponseDTO { Success = true, Offers = offers };
+            return new CalculoEnvioResponseDTO { Success = true, Offers = offers };
         }
     }
 }

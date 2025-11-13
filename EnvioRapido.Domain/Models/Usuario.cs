@@ -8,6 +8,7 @@ namespace EnvioRapido.Domain.Models
         public string Nome { get; set; } = string.Empty;
         public string Email { get; set; } = string.Empty;
         public string SenhaHash { get; set; } = string.Empty;
+
         public DateTime DataCadastro { get; set; } = DateTime.UtcNow;
 
         public ICollection<Envio> Envios { get; set; } = new List<Envio>();

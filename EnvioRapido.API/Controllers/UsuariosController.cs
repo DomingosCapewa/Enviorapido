@@ -1,10 +1,12 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 using EnvioRapido.Application.DTOs;
 using EnvioRapido.Application.Interfaces;
+
 using EnvioRapido.Domain.Models;
-using EnvioRapido.Infrastructure.Persistence;
+
 using EnvioRapido.Infrastructure.Repositories;
 
 
@@ -45,7 +47,6 @@ namespace EnvioRapido.API.Controllers
 
                 if (verifyResult == PasswordVerificationResult.Failed && usuario.SenhaHash == credenciais.Senha)
                 {
-
                     usuario.SenhaHash = _passwordHasher.HashPassword(usuario, credenciais.Senha);
                     await _unitOfWork.SaveChangesAsync();
                 }
@@ -68,21 +69,36 @@ namespace EnvioRapido.API.Controllers
         {
             try
             {
-                if (await _usuarioRepository.EmailExistsAsync(registerDto.Email))
+                if (!ModelState.IsValid)
+                {
+                    return BadRequest(ModelState);
+                }
+                if (await _usuarioRepository.EmailExistsAsync(registerDto.Email ?? string.Empty))
                 {
                     return BadRequest(new { Message = "Já existe um usuário com esse e-mail." });
                 }
 
                 var usuario = new Usuario
                 {
-                    Nome = registerDto.Nome,
-                    Email = registerDto.Email
+                    Nome = registerDto.Nome ?? string.Empty,
+                    Email = registerDto.Email ?? string.Empty,
+                    // CEP removed from registration flow; model has default empty string.
+
                 };
 
-                usuario.SenhaHash = _passwordHasher.HashPassword(usuario, registerDto.Senha);
+                usuario.SenhaHash = _passwordHasher.HashPassword(usuario, registerDto.Senha ?? string.Empty);
 
                 await _usuarioRepository.AddAsync(usuario);
-                await _unitOfWork.SaveChangesAsync();
+                try
+                {
+                    await _unitOfWork.SaveChangesAsync();
+                }
+                catch (DbUpdateException dbEx)
+                {
+                    _logger.LogError(dbEx, "DB error ao salvar usuário {Email}", registerDto.Email);
+                    var inner = dbEx.InnerException?.Message ?? dbEx.Message;
+                    return BadRequest(new { Message = "Erro ao salvar usuário no banco de dados.", Details = inner });
+                }
                 _logger.LogInformation("Tentando enviar e-mail para {Email}", registerDto.Email);
 
                 _ = Task.Run(async () =>
@@ -120,16 +136,15 @@ namespace EnvioRapido.API.Controllers
                                 </table>
                                 </body>
                                 </html>";
-
                         await _enviarEmailService.EnviarEmailAsync(
-                            registerDto.Email,
+                            registerDto.Email ?? string.Empty,
                             "Bem-vindo ao Envio Rápido!",
                             htmlBody
                         );
                     }
                     catch (Exception ex)
                     {
-                        _logger.LogError(ex, "Falha ao enviar e-mail assíncrono para {Email}", registerDto.Email);
+                        _logger.LogError(ex, "Falha ao enviar e-mail para {Email}", registerDto.Email);
                     }
                 });
 
@@ -141,31 +156,31 @@ namespace EnvioRapido.API.Controllers
                 return BadRequest(new { Message = "Erro ao registrar usuário.", Details = ex.Message });
             }
         }
-        [HttpPost("reset-password")]
-        public IActionResult ResetPassword()
-        {
-            try
-            {
+        // [HttpPost("reset-password")]
+        // public IActionResult ResetPassword()
+        // {
+        //     try
+        //     {
                
-                return Ok("Instruções para redefinir a senha foram enviadas para o seu e-mail.");
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(new { Message = "Erro ao processar a solicitação de redefinição de senha.", Details = ex.Message });
-            }
-        }
+        //         return Ok("Instruções para redefinir a senha foram enviadas para o seu e-mail.");
+        //     }
+        //     catch (Exception ex)
+        //     {
+        //         return BadRequest(new { Message = "Erro ao processar a solicitação de redefinição de senha.", Details = ex.Message });
+        //     }
+        // }
 
-        [HttpPost("change-password")]
-        public IActionResult ChangePassword()
-        {
-            return Ok("Endpoint de alteração de senha - Em construção");
-        }
+        // [HttpPost("change-password")]
+        // public IActionResult ChangePassword()
+        // {
+        //     return Ok("Endpoint de alteração de senha - Em construção");
+        // }
 
-        [HttpDelete("delete-account")]
-        public IActionResult DeleteAccount()
-        {
-            return Ok("Endpoint de exclusão de conta - Em construção");
-        }
+        // [HttpDelete("delete-account")] //vou adicionar um admin para poder controlar as contas dos usuários e ao invez de remover ele irá desativar a conta impossibilitando o manuseio do sistema 
+        // public IActionResult DeleteAccount()
+        // {
+        //     return Ok("Endpoint de exclusão de conta - Em construção");
+        // }
     }
 }
         

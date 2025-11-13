@@ -2,15 +2,15 @@ using System.Text.Json.Serialization;
 
 namespace EnvioRapido.Application.DTOs
 {
-    public class ShipmentCalculateResponseDTO
+    public class CalculoEnvioResponseDTO
     {
         public bool Success { get; set; }
         public string? ErrorCode { get; set; }
         public string? ErrorMessage { get; set; }
-        public List<ShipmentOfferDTO>? Offers { get; set; }
+        public List<EnvioOfferDTO>? Offers { get; set; }
     }
 
-    public class ShipmentOfferDTO
+    public class EnvioOfferDTO
     {
         public string? Id { get; set; }
         public string? Name { get; set; }

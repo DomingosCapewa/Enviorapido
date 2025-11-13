@@ -9,18 +9,18 @@ namespace EnvioRapido.Infrastructure.Persistence
         public EnvioRapidoDbContext CreateDbContext(string[] args)
         {
         
-            var solutionRoot = Directory.GetCurrentDirectory();
-            var apiPath = Path.Combine(solutionRoot, "..", "EnvioRapido.API");
-            var basePath = Directory.Exists(apiPath) ? apiPath : solutionRoot;
+            var caminhoSolucao = Directory.GetCurrentDirectory();
+            var caminhoApi = Path.Combine(caminhoSolucao, "..", "EnvioRapido.API");
+            var caminhoBase = Directory.Exists(caminhoApi) ? caminhoApi : caminhoSolucao;
 
-            var configuration = new ConfigurationBuilder()
-                .SetBasePath(basePath)
+            var configuracao = new ConfigurationBuilder()
+                .SetBasePath(caminhoBase)
                 .AddJsonFile("appsettings.json", optional: true)
                 .AddJsonFile("appsettings.Development.json", optional: true)
                 .AddEnvironmentVariables()
                 .Build();
 
-            var connectionString = configuration.GetConnectionString("DefaultConnection")
+            var connectionString = configuracao.GetConnectionString("DefaultConnection")
                                    ?? Environment.GetEnvironmentVariable("DefaultConnection");
 
             if (string.IsNullOrEmpty(connectionString))

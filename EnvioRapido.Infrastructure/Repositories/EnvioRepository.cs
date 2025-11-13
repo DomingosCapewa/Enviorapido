@@ -1,6 +1,7 @@
+using Microsoft.EntityFrameworkCore;
+
 using EnvioRapido.Domain.Models;
 using EnvioRapido.Infrastructure.Persistence;
-using Microsoft.EntityFrameworkCore;
 
 namespace EnvioRapido.Infrastructure.Repositories
 {
@@ -13,7 +14,15 @@ namespace EnvioRapido.Infrastructure.Repositories
             _db = db;
         }
 
-        public async Task<IEnumerable<Envio>> FindByUsuarioAsync(int usuarioId, CancellationToken cancellationToken = default)
+        public async Task<IEnumerable<Envio>> PegarTodosAsync(CancellationToken cancellationToken = default)
+        {
+            var envios = await _db.Envios
+                .AsNoTracking()
+                .ToListAsync(cancellationToken);
+            return envios;
+        }
+
+        public async Task<IEnumerable<Envio>> PegarUsuarioPorIdAsync(int usuarioId, CancellationToken cancellationToken = default)
         {
             return await _db.Envios
                 .AsNoTracking()
@@ -21,7 +30,7 @@ namespace EnvioRapido.Infrastructure.Repositories
                 .ToListAsync(cancellationToken);
         }
 
-        public async Task<IEnumerable<Envio>> FindByCepDestinoAsync(string cepDestino, CancellationToken cancellationToken = default)
+        public async Task<IEnumerable<Envio>> PegarPorCepDestinoAsync(string cepDestino, CancellationToken cancellationToken = default)
         {
             return await _db.Envios
                 .AsNoTracking()

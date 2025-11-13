@@ -7,6 +7,6 @@ namespace EnvioRapido.Application.Interfaces
 {
     public interface IEnviarEmailService
     {
-        System.Threading.Tasks.Task EnviarEmailAsync(string toEmail, string subject, string body, bool isHtml = false);
+        Task EnviarEmailAsync(string toEmail, string subject, string body, bool isHtml = false);
     }
 }

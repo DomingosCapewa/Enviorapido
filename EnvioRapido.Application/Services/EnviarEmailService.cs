@@ -1,8 +1,10 @@
 using System.Net;
 using System.Net.Mail;
-using EnvioRapido.Application.Interfaces;
+
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Configuration;
+
+using EnvioRapido.Application.Interfaces;
 
 namespace EnvioRapido.Application.Services
 {

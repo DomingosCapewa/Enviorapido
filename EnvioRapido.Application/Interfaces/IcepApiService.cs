@@ -1,10 +1,11 @@
 
 using EnvioRapido.Domain.Models;
+using EnvioRapido.Application.Services;
 
 namespace EnvioRapido.Application.Interfaces
 {
     public interface IcepApiService
     {
-        Task<CepResponse> GetAddressByCepAsync(string cep);
+        Task<ConsultaCepResult> GetAddressByCepAsync(string cep);
     }
 }
