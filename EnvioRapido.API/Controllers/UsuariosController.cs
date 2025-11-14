@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
+
 using EnvioRapido.Application.DTOs;
 using EnvioRapido.Application.Interfaces;
 
@@ -28,6 +29,7 @@ namespace EnvioRapido.API.Controllers
         {
             _usuarioRepository = usuarioRepository;
             _unitOfWork = unitOfWork;
+            _tokenService = tokenService;
             _tokenService = tokenService;
             _passwordHasher = passwordHasher;
             _enviarEmailService = enviarEmailService;
@@ -56,11 +58,12 @@ namespace EnvioRapido.API.Controllers
                 }
 
                 var token = _tokenService.CreateToken(usuario);
-                return Ok(new { mensagem = "Login realizado com sucesso!", token });
+                return Ok(new AuthResponseDTO { Message = "Login realizado com sucesso!", Token = token });
             }
             catch (Exception ex)
             {
-                return BadRequest(new { Message = "Erro ao logar usuário.", Details = ex.Message });
+                _logger.LogError(ex, "Erro ao logar usuário");
+                return Problem(detail: "Erro ao logar usuário.", title: "Erro interno", statusCode: 500);
             }
         }
 
@@ -82,8 +85,6 @@ namespace EnvioRapido.API.Controllers
                 {
                     Nome = registerDto.Nome ?? string.Empty,
                     Email = registerDto.Email ?? string.Empty,
-                    // CEP removed from registration flow; model has default empty string.
-
                 };
 
                 usuario.SenhaHash = _passwordHasher.HashPassword(usuario, registerDto.Senha ?? string.Empty);
@@ -148,39 +149,14 @@ namespace EnvioRapido.API.Controllers
                     }
                 });
 
-                return Ok(new { Message = "Usuário registrado com sucesso." });
+                return Ok(new AuthResponseDTO { Message = "Usuário registrado com sucesso." });
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Erro ao registrar usuário {Email}", registerDto.Email);
-                return BadRequest(new { Message = "Erro ao registrar usuário.", Details = ex.Message });
+                return Problem(detail: "Erro ao registrar usuário.", title: "Erro interno", statusCode: 500);
             }
         }
-        // [HttpPost("reset-password")]
-        // public IActionResult ResetPassword()
-        // {
-        //     try
-        //     {
-               
-        //         return Ok("Instruções para redefinir a senha foram enviadas para o seu e-mail.");
-        //     }
-        //     catch (Exception ex)
-        //     {
-        //         return BadRequest(new { Message = "Erro ao processar a solicitação de redefinição de senha.", Details = ex.Message });
-        //     }
-        // }
-
-        // [HttpPost("change-password")]
-        // public IActionResult ChangePassword()
-        // {
-        //     return Ok("Endpoint de alteração de senha - Em construção");
-        // }
-
-        // [HttpDelete("delete-account")] //vou adicionar um admin para poder controlar as contas dos usuários e ao invez de remover ele irá desativar a conta impossibilitando o manuseio do sistema 
-        // public IActionResult DeleteAccount()
-        // {
-        //     return Ok("Endpoint de exclusão de conta - Em construção");
-        // }
     }
 }
         

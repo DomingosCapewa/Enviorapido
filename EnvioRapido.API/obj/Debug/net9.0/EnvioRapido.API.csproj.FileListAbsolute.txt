@@ -138,3 +138,8 @@ c:\Users\dscw\My Private Documents\Desafio-api\EnvioRapido.API\obj\Debug\net9.0\
 c:\Users\dscw\My Private Documents\Desafio-api\EnvioRapido.API\obj\Debug\net9.0\EnvioRapido.API.pdb
 c:\Users\dscw\My Private Documents\Desafio-api\EnvioRapido.API\obj\Debug\net9.0\EnvioRapido.API.genruntimeconfig.cache
 c:\Users\dscw\My Private Documents\Desafio-api\EnvioRapido.API\obj\Debug\net9.0\ref\EnvioRapido.API.dll
+C:\Users\dscw\My Private Documents\Desafio-api\EnvioRapido.API\bin\Debug\net9.0\AutoMapper.dll
+C:\Users\dscw\My Private Documents\Desafio-api\EnvioRapido.API\bin\Debug\net9.0\AutoMapper.Extensions.Microsoft.DependencyInjection.dll
+C:\Users\dscw\My Private Documents\Desafio-api\EnvioRapido.API\bin\Debug\net9.0\FluentValidation.dll
+C:\Users\dscw\My Private Documents\Desafio-api\EnvioRapido.API\bin\Debug\net9.0\FluentValidation.AspNetCore.dll
+C:\Users\dscw\My Private Documents\Desafio-api\EnvioRapido.API\bin\Debug\net9.0\FluentValidation.DependencyInjectionExtensions.dll

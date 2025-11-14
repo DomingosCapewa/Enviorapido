@@ -2,8 +2,10 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 using EnvioRapido.Application.Interfaces;
+using AutoMapper;
 
 using EnvioRapido.Domain.Models;
+using EnvioRapido.Application.DTOs;
 
 namespace EnvioRapido.API.Controllers
 {
@@ -13,10 +15,16 @@ namespace EnvioRapido.API.Controllers
     public class CepController : ControllerBase
     {
         private readonly IcepApiService _cepService;
-        public CepController(IcepApiService cepService) => _cepService = cepService;
+        private readonly IMapper _mapper;
+
+        public CepController(IcepApiService cepService, IMapper mapper)
+        {
+            _cepService = cepService;
+            _mapper = mapper;
+        }
 
         [HttpGet("{cep}")]
-        public async Task<ActionResult<CepResponse>> Get(string cep)
+        public async Task<ActionResult<CepResponseDTO>> Get(string cep)
         {
             var result = await _cepService.GetAddressByCepAsync(cep);
             if (result == null)
@@ -33,7 +41,8 @@ namespace EnvioRapido.API.Controllers
                 if (IsEmptyCep(result.Cep))
                     return NotFound(new ErrorResponse { Message = result.Message ?? "CEP não encontrado" });
 
-                return Ok(result.Cep);
+                var mapped = _mapper.Map<CepResponseDTO>(result.Cep);
+                return Ok(mapped);
             }
 
             return StatusCode(502, new ErrorResponse { Message = result.Message ?? "Erro ao consultar serviço de CEP" });

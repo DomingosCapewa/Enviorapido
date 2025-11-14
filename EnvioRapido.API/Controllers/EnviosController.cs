@@ -6,6 +6,8 @@ using System.Security.Claims;
 using System.IdentityModel.Tokens.Jwt;
 
 using EnvioRapido.Application.DTOs;
+using AutoMapper;
+
 using EnvioRapido.Application.Interfaces;
 using EnvioRapido.Domain.Models;
 using EnvioRapido.Infrastructure.Repositories;
@@ -24,8 +26,10 @@ namespace EnvioRapido.API.Controllers
     private readonly IcepApiService _cepService;
     private readonly IRepository<Frete> _freteRepository;
     private readonly IUsuarioRepository _usuarioRepository;
+    private readonly ILogger<EnviosController> _logger;
+    private readonly IMapper _mapper;
 
-        public EnviosController(IEnvioRepository envioRepository, IUnitOfWork unitOfWork, ICalculoEnvioService calculoEnvioService, IcepApiService cepService, IRepository<Frete> freteRepository, IUsuarioRepository usuarioRepository)
+        public EnviosController(IEnvioRepository envioRepository, IUnitOfWork unitOfWork, ICalculoEnvioService calculoEnvioService, IcepApiService cepService, IRepository<Frete> freteRepository, IUsuarioRepository usuarioRepository, ILogger<EnviosController> logger, IMapper mapper)
         {
             _envioRepository = envioRepository;
             _unitOfWork = unitOfWork;
@@ -33,24 +37,18 @@ namespace EnvioRapido.API.Controllers
             _cepService = cepService;
             _freteRepository = freteRepository;
             _usuarioRepository = usuarioRepository;
+            _logger = logger;
+            _mapper = mapper;
         }
 
         [HttpPost("envios")]
-    public async Task<IActionResult> Calculate([FromBody] EnviosDTO entrada, CancellationToken ct)
+        public async Task<IActionResult> Calculate([FromBody] EnviosDTO entrada, CancellationToken ct)
         {
             if (entrada is null)
                 return BadRequest("Requisição inválida.");
-            var missing = new List<string>();
-            if (string.IsNullOrWhiteSpace(entrada.NomeRemetente)) missing.Add(nameof(entrada.NomeRemetente));
-            if (string.IsNullOrWhiteSpace(entrada.CepOrigem)) missing.Add(nameof(entrada.CepOrigem));
-            if (string.IsNullOrWhiteSpace(entrada.CepDestino)) missing.Add(nameof(entrada.CepDestino));
-            if (entrada.AlturaCaixa <= 0) missing.Add(nameof(entrada.AlturaCaixa));
-            if (entrada.LarguraCaixa <= 0) missing.Add(nameof(entrada.LarguraCaixa));
-            if (entrada.ComprimentoCaixa <= 0) missing.Add(nameof(entrada.ComprimentoCaixa));
-            if (entrada.Peso <= 0) missing.Add(nameof(entrada.Peso));
 
-            if (missing.Count > 0)
-                return BadRequest(new { messagem = "Campos obrigatórios ausentes ou inválidos.", Missing = missing });
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
             var origemResult = await _cepService.GetAddressByCepAsync(entrada.CepOrigem);
             if (origemResult == null)
                 return StatusCode(500, new ErrorResponse { Message = "Erro inesperado ao consultar o CEP de origem." });
@@ -68,16 +66,10 @@ namespace EnvioRapido.API.Controllers
                 return StatusCode(502, new ErrorResponse { Message = destinoResult.Message ?? "Erro ao consultar serviço de CEP." });
             try
             {
-                var envio = new Envio
-                {
-                    NomeRemetente = entrada.NomeRemetente,
-                    Endereco = entrada.Endereco,
-                    CepOrigem = origemResult.Cep?.Cep ?? entrada.CepOrigem,
-                    CepDestino = destinoResult.Cep?.Cep ?? entrada.CepDestino,
-                    AlturaCaixa = (int)Math.Ceiling(entrada.AlturaCaixa),
-                    LarguraCaixa = (int)Math.Ceiling(entrada.LarguraCaixa),
-                    ComprimentoCaixa = (int)Math.Ceiling(entrada.ComprimentoCaixa),
-                };
+                    var envio = _mapper.Map<Envio>(entrada);
+                    envio.CepOrigem = origemResult.Cep?.Cep ?? entrada.CepOrigem;
+                    envio.CepDestino = destinoResult.Cep?.Cep ?? entrada.CepDestino;
+                    envio.Endereco = entrada.Endereco ?? string.Empty;
                 string? email = User?.FindFirst(JwtRegisteredClaimNames.Sub)?.Value
                     ?? User?.FindFirst(ClaimTypes.NameIdentifier)?.Value
                     ?? User?.FindFirst(ClaimTypes.Name)?.Value
@@ -156,31 +148,14 @@ namespace EnvioRapido.API.Controllers
                 envio.Frete = frete;
                 await _envioRepository.AddAsync(envio);
                 await _unitOfWork.SaveChangesAsync(ct);
-                var freteResponse = new
-                {
-                    valorPAC = frete.ValorPAC.ToString("F2", System.Globalization.CultureInfo.InvariantCulture),
-                    prazoPAC = frete.PrazoPAC.ToString(),
-                    valorSEDEX = frete.ValorSEDEX.ToString("F2", System.Globalization.CultureInfo.InvariantCulture),
-                    prazoSEDEX = frete.PrazoSEDEX.ToString()
-                };
 
-                var response = new
-                {
-                    nomeRemetente = envio.NomeRemetente,
-                    cepOrigem = envio.CepOrigem,
-                    cepDestino = envio.CepDestino,
-                    frete = freteResponse,
-                    mensagem = "Cálculo de frete realizado com sucesso"
-                };
-
+                var response = _mapper.Map<EnvioResponseDTO>(envio);
                 return Ok(response);
             }
             catch (Exception ex)
             {
-                var inner = ex.InnerException?.Message;
-                var inner2 = ex.InnerException?.InnerException?.Message;
-                var details = new { Exception = ex.Message, Inner = inner, Inner2 = inner2 };
-                return BadRequest(new { messagem = "Erro ao processar o envio.", Details = details });
+                _logger?.LogError(ex, "Erro ao processar envio");
+                return Problem(detail: "Erro ao processar o envio.", title: "Erro interno ao processar envio", statusCode: 500);
             }
         }
 
@@ -188,9 +163,8 @@ namespace EnvioRapido.API.Controllers
         public async Task<IActionResult> PegarTodosEnvios()
         {
             var envios = await _envioRepository.PegarTodosAsync();
-
-            return Ok(new{Mensagem = "Envios recuperados com sucesso", Envios = envios});
-           
+            var mapped = _mapper.Map<IEnumerable<EnvioResponseDTO>>(envios);
+            return Ok(new { Mensagem = "Envios recuperados com sucesso", Envios = mapped });
         }
 
         [HttpGet("envios/{id}")]
@@ -222,29 +196,7 @@ namespace EnvioRapido.API.Controllers
             if (envio.UsuarioId != usuario.Id)
                 return Forbid();
 
-            var frete = envio.Frete;
-            var freteResponse = frete == null ? null : new
-            {
-                valorPAC = frete.ValorPAC.ToString("F2", System.Globalization.CultureInfo.InvariantCulture),
-                prazoPAC = frete.PrazoPAC.ToString(),
-                valorSEDEX = frete.ValorSEDEX.ToString("F2", System.Globalization.CultureInfo.InvariantCulture),
-                prazoSEDEX = frete.PrazoSEDEX.ToString()
-            };
-
-            var response = new
-            {
-                nomeRemetente = envio.NomeRemetente,
-                endereco = envio.Endereco,
-                cepOrigem = envio.CepOrigem,
-                cepDestino = envio.CepDestino,
-                larguraCaixa = envio.LarguraCaixa,
-                alturaCaixa = envio.AlturaCaixa,
-                comprimentoCaixa = envio.ComprimentoCaixa,
-                dataEnvio = envio.DataEnvio,
-                usuarioId = envio.UsuarioId,
-                frete = freteResponse
-            };
-
+            var response = _mapper.Map<EnvioResponseDTO>(envio);
             return Ok(response);
         }
     }

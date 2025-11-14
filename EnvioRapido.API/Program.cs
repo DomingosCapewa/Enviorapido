@@ -15,6 +15,10 @@ using Polly;
 
 using EnvioRapido.Application.Interfaces;
 using EnvioRapido.Application.Services;
+using AutoMapper;
+using EnvioRapido.Application.Profiles;
+using FluentValidation.AspNetCore;
+using FluentValidation;
 
 using EnvioRapido.Infrastructure.Persistence;
 using EnvioRapido.Infrastructure.Repositories;
@@ -27,6 +31,11 @@ builder.Services.AddControllers()
     {
         options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
     });
+
+builder.Services.AddAutoMapper(typeof(MappingProfile).Assembly);
+builder.Services.AddFluentValidationAutoValidation();
+builder.Services.AddFluentValidationClientsideAdapters();
+builder.Services.AddValidatorsFromAssemblyContaining<EnvioRapido.Application.Validators.EnviosDTOValidator>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
@@ -147,7 +156,7 @@ builder.Services.AddHttpClient<ICalculoEnvioService, CalculoEnvioService>(c =>
         onBreak: (resultado, duracao) => Console.WriteLine($"[CircuitBreaker MelhorEnvio] ABERTO por {duracao.TotalSeconds}s. Status: {(resultado.Result?.StatusCode)}"),
         onReset: () => Console.WriteLine("[CircuitBreaker MelhorEnvio] RESETADO"),
         onHalfOpen: () => Console.WriteLine("[CircuitBreaker MelhorEnvio] HALF-OPEN: próxima tentativa.")));
-
+        
 
 builder.Services.AddCors(options =>
 {
