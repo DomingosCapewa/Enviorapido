@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("EnvioRapido.API")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+f03da5d5c54cbffa60e5bd5fb1d2d0af9d3ccd15")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+5b1681a786aaac0b869cc3041a9e73ba00cc7f18")]
 [assembly: System.Reflection.AssemblyProductAttribute("EnvioRapido.API")]
 [assembly: System.Reflection.AssemblyTitleAttribute("EnvioRapido.API")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

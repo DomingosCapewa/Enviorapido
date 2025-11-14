@@ -22,7 +22,8 @@ namespace EnvioRapido.Application.Profiles
                 .ForMember(dest => dest.FreteId, opt => opt.Ignore());
 
             CreateMap<Envio, EnvioResponseDTO>()
-                .ForMember(dest => dest.Frete, opt => opt.MapFrom(src => src.Frete));
+                .ForMember(dest => dest.Frete, opt => opt.MapFrom(src => src.Frete))
+                .ForSourceMember(src => src.UsuarioId, opt => opt.DoNotValidate());
 
             CreateMap<Frete, FreteResponseDTO>()
                 .ForMember(dest => dest.ValorPAC, opt => opt.MapFrom(src => src.ValorPAC.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)))

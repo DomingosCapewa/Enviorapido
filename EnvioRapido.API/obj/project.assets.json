@@ -1540,7 +1540,7 @@
         "dependencies": {
           "AutoMapper": "12.0.1",
           "EnvioRapido.Domain": "1.0.0",
-          "FluentValidation": "11.3.1",
+          "FluentValidation": "11.4.0",
           "Microsoft.AspNetCore.Authentication.JwtBearer": "9.0.10",
           "Microsoft.Extensions.Http.Polly": "8.0.1",
           "Microsoft.Extensions.Logging.Abstractions": "9.0.0"

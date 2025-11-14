@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "QtvZxhC1UP8=",
+  "dgSpecHash": "ZCIyIHfMz2k=",
   "success": true,
   "projectFilePath": "C:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Application\\EnvioRapido.Application.csproj",
   "expectedPackageFiles": [
@@ -33,18 +33,5 @@
     "C:\\Users\\dscw\\.nuget\\packages\\system.diagnostics.diagnosticsource\\8.0.0\\system.diagnostics.diagnosticsource.8.0.0.nupkg.sha512",
     "C:\\Users\\dscw\\.nuget\\packages\\system.identitymodel.tokens.jwt\\8.0.1\\system.identitymodel.tokens.jwt.8.0.1.nupkg.sha512"
   ],
-  "logs": [
-    {
-      "code": "NU1603",
-      "level": "Warning",
-      "message": "EnvioRapido.Application depende de FluentValidation (>= 11.3.1) mas FluentValidation 11.3.1 não foi encontrado. FluentValidation 11.4.0 foi resolvido.",
-      "projectPath": "C:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Application\\EnvioRapido.Application.csproj",
-      "warningLevel": 1,
-      "filePath": "C:\\Users\\dscw\\My Private Documents\\Desafio-api\\EnvioRapido.Application\\EnvioRapido.Application.csproj",
-      "libraryId": "FluentValidation",
-      "targetGraphs": [
-        "net9.0"
-      ]
-    }
-  ]
+  "logs": []
 }
