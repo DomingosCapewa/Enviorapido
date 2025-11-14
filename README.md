@@ -4,56 +4,6 @@ API para cálculo e gerenciamento de envios, cotação e integração com servi�
 
 ## Visão geral
 
-Projeto em .NET (TargetFramework: .NET 9 - `net9.0`) composto por três camadas principais:
-
-- `EnvioRapido.API` - projeto Web/API (controllers, configuração, serviços de aplicação expostos).
-- `EnvioRapido.Application` - lógica de aplicação, DTOs e interfaces de serviços.
-- `EnvioRapido.Infrastructure` - persistência, migrations e integrações externas.
-- `EnvioRapido.Domain` - modelos e regras de negócio.
-
-Esta solução contém endpoints para autenticação, consulta de CEPs, criação de envios e cálculo de frete.
-
-## Tecnologias
-
-- .NET 9 (net9.0)
-- Entity Framework Core (migrations no projeto `EnvioRapido.Infrastructure`)
-- JWT para autenticação
-- Swagger / OpenAPI para documentação
-
-## Pré-requisitos
-
-- .NET 9 SDK instalado: https://dotnet.microsoft.com/
-- (Opcional) SQL Server ou outro provedor suportado configurado nas strings de conexão
-
-## Como executar localmente (PowerShell)
-
-1. Restaurar pacotes:
-
-```powershell
-cd "c:\..\Desafio-api"
-dotnet restore
-```
-
-2. Aplicar migrações (se usar EF Core e quiser criar/atualizar o banco):
-
-> As migrations estão no projeto `EnvioRapido.Infrastructure`. Ajuste a string de conexão em `appsettings.Development.json` ou use variáveis de ambiente antes de aplicar.
-
-```powershell
-cd "c:\..\EnvioRapido.Infrastructure"
-# Exemplo: dotnet ef database update --project . --startup-project "..\EnvioRapido.API\EnvioRapido.API.csproj"
-# Se tiver o dotnet-ef instalado globalmente, rode:
-dotnet ef database update --project . --startup-project "..\EnvioRapido.API\EnvioRapido.API.csproj"
-```
-
-3. Executar a API (pelo projeto `EnvioRapido.API`):
-
-```powershell
-# Envio Rápido API
-
-API para cálculo e gerenciamento de envios, cotação e integração com serviços externos.
-
-## Visão geral
-
 Projeto em .NET (TargetFramework: net9.0) organizado em camadas:
 
 - `EnvioRapido.API` — Web API (controllers, Program.cs, configuração e exposição dos serviços).
@@ -81,7 +31,7 @@ A API oferece endpoints para autenticação (JWT), consulta de CEP, criação/co
 1) Restaurar pacotes:
 
 ```powershell
-cd "c:\...\Desafio-api"
+cd "c:\...\EnvioRapido.API"
 dotnet restore
 ```
 
@@ -180,10 +130,6 @@ EnvioRapido.Infrastructure/ -> Persistência, Migrations, integrações externas
 - Crie uma branch por feature/bugfix.
 - Adicione testes quando pertinente.
 - Abra um Pull Request com descrição do que foi alterado e como testar.
-
-## Testes
-
-No momento este repositório não contém projetos de teste automatizados. Considere adicionar testes de integração/unidade para validar regras críticas (autenticação, cálculo de frete, integração com CEP).
 
 ## Observações finais
 
