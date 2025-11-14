@@ -150,7 +150,16 @@ namespace EnvioRapido.API.Controllers
                 await _unitOfWork.SaveChangesAsync(ct);
 
                 var response = _mapper.Map<EnvioResponseDTO>(envio);
-                return Ok(response);
+
+                return Ok(new
+                {
+
+                    NomeRemetente = response.NomeRemetente,
+                    CepOrigem = response.CepOrigem,
+                    CepDestino = response.CepDestino,
+                    Frete = response.Frete,
+                    mensagem = "Cálculo de frete realizado com sucesso",
+                });
             }
             catch (Exception ex)
             {
